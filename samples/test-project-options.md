@@ -26,6 +26,12 @@ Inline \(e^{i\pi} + 1 = 0\) and block:
 \sum_{k=1}^{n} k = \frac{n(n+1)}{2}
 \]
 
+## Custom block types
+
+/// version-added | Added in 1.0.0
+The type `version-added` is in the `types` option.
+///
+
 ## Linked tabs
 
 Selecting a tab changes both sets.

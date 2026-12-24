@@ -31,6 +31,13 @@ describe('definitions plugin', () => {
         expect(html).toContain('</dl>\n<p>after</p>');
     });
 
+    it('accepts a comment in place of the term', () => {
+        const html = render('<!-- option -->\n\n:   !!! note\n\n        x\n\nafter');
+        expect(html).toContain('<dl>\n<dd>\n<div class="admonition note">');
+        expect(html).toContain('</dl>\n<p>after</p>');
+        expect(render('<div>x</div>\n\n:   text')).not.toContain('<dl>');
+    });
+
     it('renders abbreviations as whole words outside code', () => {
         expect(render('HTML, XHTML and `HTML`\n\n*[HTML]: Hyper "Text"')).toBe(
             '<p><abbr title="Hyper &quot;Text&quot;">HTML</abbr>, XHTML and <code>HTML</code></p>\n');

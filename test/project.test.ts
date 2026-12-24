@@ -94,6 +94,14 @@ describe('syntax that depends on the project', () => {
         expect(md.render('\\(x^2\\)\n\n\\[\ny\n\\]')).toBe('<p><i>x^2</i></p>\n<b>y</b>');
     });
 
+    it('renders the block types added by the project', () => {
+        const config = new Project();
+        config.addConfig('  - pymdownx.blocks.admonition:\n      types:\n        - note\n        - version-added\n  - pymdownx.keys', '/x');
+        const source = '/// version-added\nText\n///';
+        expect(createMd({}, config).render(source)).toContain('<p class="admonition-title">Version Added</p>');
+        expect(createMd().render(source)).not.toContain('admonition');
+    });
+
     it('marks linked tabs', () => {
         expect(createMd({}, enabled).render('=== "A"\n    x')).toContain('<div class="tabbed-set" data-linked>');
         expect(createMd().render('=== "A"\n    x')).toContain('<div class="tabbed-set">');

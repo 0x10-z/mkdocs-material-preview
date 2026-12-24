@@ -54,7 +54,7 @@ Do all of this without being asked:
 2. Compare new syntax with the output of Python-Markdown and PyMdown Extensions (`pip install mkdocs-material`), which are the reference.
 3. Text that is not MkDocs syntax must render as before. Add ambiguous cases to `test/standard-markdown.test.ts`. If a syntax changes plain text, enable it only through `src/project.ts`.
 4. Add tests in `test/` and a sample in `samples/`.
-5. Update the feature list in `README.md` (it is the Marketplace page), `ROADMAP.md`, and this file if the structure changes.
+5. Update the feature list in `README.md` (it is the Marketplace page), `CHANGELOG.md` (its Changelog tab), `ROADMAP.md`, and this file if the structure changes.
 6. For visual changes, check the light and dark themes in VS Code and update `media/screenshots/`. Without a desktop, `npm install code-server` runs a real VS Code that Playwright can drive.
 7. Bump the version in `package.json` and `package-lock.json`: minor for features, patch for fixes.
 8. Mention the issues that the pull request closes (`Closes #n`).

@@ -6,7 +6,7 @@ Material for MkDocs is in maintenance mode: it gets no new features, and upstrea
 
 "Today" is what this extension outputs with a `markdown-it` instance (`html` and `linkify` on), outside VS Code. Priority is a judgement based on how common the syntax is, whether other features need it, and open issues. Size is a rough estimate: S, M or L.
 
-**State:** items 1 to 7 are in 0.2.0, and items 8 to 24 in 0.3.0. "Today" describes 0.1.7, before that work.
+**State:** items 1 to 7 are in 0.2.0, and items 8 to 24 in 0.3.0. Version 1.0.0 fixes what failed in the documentation of four large projects. "Today" describes 0.1.7, before that work.
 
 ## Priority 1: common syntax
 
@@ -64,5 +64,7 @@ Icons are common but costly: the full sets hold thousands of SVGs, which affects
 
 - Snippets are not downloaded from URLs.
 - Icons added with `custom_icons` are not read.
-- Annotations open in a popover. Before VS Code 1.86 or so, which has no popovers, their content shows below the text.
+- Text that directly follows an HTML comment or tag on the same line is HTML, as in any CommonMark preview, so its Markdown is not rendered.
+- Extensions made by a project, such as `{* file.py *}` in FastAPI, are not supported.
+- Annotations open in a popover. Old versions of VS Code, such as 1.75, have no popovers, so the content shows below the text.
 - The configuration is searched for option names, not fully parsed, and applies to the whole workspace.

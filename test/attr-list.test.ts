@@ -40,6 +40,7 @@ describe('attribute list plugin', () => {
 
     it('applies to headings, paragraphs and table cells', () => {
         expect(render('## T { #x .y }')).toBe('<h2 id="x" class="y">T</h2>\n');
+        expect(render('## T { #2-x }')).toBe('<h2 id="2-x">T</h2>\n');
         expect(render('text\n{ .card }')).toBe('<p class="card">text</p>\n');
         expect(render('| a { .q } |\n|---|\n| b |')).toContain('<th class="q">a</th>');
     });

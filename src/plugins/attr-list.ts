@@ -15,7 +15,7 @@ import { applyAttrs } from './block-utils';
 
 type Attr = [name: string, value: string];
 
-const ITEM_RE = /\s*(?:([A-Za-z_:][\w:.-]*)=(?:"([^"]*)"|'([^']*)'|([^\s"'=}]+))|([.#]?[A-Za-z_][\w:-]*))(?=\s|$)/y;
+const ITEM_RE = /\s*(?:([A-Za-z_:][\w:.-]*)=(?:"([^"]*)"|'([^']*)'|([^\s"'=}]+))|([.#][\w:-]+|[A-Za-z_][\w:-]*))(?=\s|$)/y;
 const INLINE_RE = /\{:?[ ]*([^}\n ][^}\n]*?)[ ]*\}/y;
 const TRAILING_LINE_RE = /\n[ ]*\{:?[ ]*([^}\n ][^\n]*?)[ ]*\}[ ]*$/;
 const TRAILING_RE = /[ ]+\{:?[ ]*([^}\n ][^\n]*?)[ ]*\}[ ]*$/;
