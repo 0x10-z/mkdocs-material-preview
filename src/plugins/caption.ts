@@ -7,130 +7,116 @@
  *   Caption text
  *   ///
  *
+ *   /// figure-caption          — numbered: "Figure 1."
+ *   /// table-caption | 7       — numbered by hand: "Table 7."
+ *   /// caption | <             — above the block
+ *   /// figure-caption | ^1     — one level deeper: "Figure 1.1."
+ *   /// caption | #id.class
+ *
  * Wraps the preceding block element in <figure> and adds a <figcaption>.
- * Works with images (paragraph containing only an image) and code blocks (fences).
  */
 
-function getLine(state: any, line: number): string {
-    const start = state.bMarks[line] + state.tShift[line];
-    const end = state.eMarks[line];
-    return state.src.slice(start, end);
+import { applyAttrs, parseSelector, pushInline } from './block-utils';
+import { blockAttrs, parseBlock } from './blocks';
+
+const PREFIXES: Record<string, string> = { 'figure-caption': 'Figure', 'table-caption': 'Table' };
+
+interface CaptionMeta {
+    type: string;
+    above: boolean;
+    number?: string;
+    depth: number;
+    attrs: [string, string][];
+}
+
+function parseArgument(type: string, argument: string): CaptionMeta | null {
+    const meta: CaptionMeta = { type, above: false, depth: 0, attrs: [] };
+    for (const part of argument.split(/\s+(?![^[]*\])/).filter(Boolean)) {
+        if (part === '<' || part === '>') {
+            meta.above = part === '<';
+        } else if (/^\^\d+$/.test(part)) {
+            meta.depth = parseInt(part.slice(1), 10);
+        } else if (/^\d+(\.\d+)*$/.test(part)) {
+            meta.number = part;
+        } else {
+            const attrs = parseSelector(part);
+            if (!attrs) return null;
+            meta.attrs.push(...attrs);
+        }
+    }
+    return meta;
 }
 
 function captionRule(state: any, startLine: number, endLine: number, silent: boolean): boolean {
-    const lineText = getLine(state, startLine);
-    if (lineText !== '/// caption') return false;
+    const block = parseBlock(state, startLine, endLine);
+    if (!block || (block.name !== 'caption' && !(block.name in PREFIXES))) return false;
+    const meta = parseArgument(block.name, block.argument);
+    if (!meta) return false;
 
     if (silent) return true;
 
-    // Collect caption content lines until closing ///
-    let nextLine = startLine + 1;
-    const contentLines: string[] = [];
-    while (nextLine < endLine) {
-        const line = getLine(state, nextLine);
-        if (line === '///') {
-            nextLine++;
-            break;
-        }
-        contentLines.push(line);
-        nextLine++;
-    }
-
-    const captionText = contentLines.join('\n').trim();
+    meta.attrs.push(...blockAttrs(block));
+    const text = state.getLines(block.contentStart, block.contentEnd, state.blkIndent, false).trim();
 
     const tokenOpen = state.push('caption_open', 'figcaption', 1);
     tokenOpen.block = true;
+    tokenOpen.meta = meta;
+    if (text) pushInline(state, text);
+    state.push('caption_close', 'figcaption', -1).block = true;
 
-    if (captionText) {
-        const tokenInline = state.push('inline', '', 0);
-        tokenInline.content = captionText;
-        tokenInline.children = [];
-    }
-
-    const tokenClose = state.push('caption_close', 'figcaption', -1);
-    tokenClose.block = true;
-
-    state.line = nextLine;
+    state.line = block.nextLine;
     return true;
 }
 
-/**
- * Finds the index of the opening token of the block that immediately precedes
- * the caption_open token at captionOpenIdx.
- */
-function findPrecedingBlockStart(tokens: any[], captionOpenIdx: number): number {
-    const prevEnd = captionOpenIdx - 1;
-    if (prevEnd < 0) return -1;
+/** Finds the opening token of the block right before `idx`, or -1. */
+function findPrecedingBlockStart(tokens: any[], idx: number): number {
+    const last = tokens[idx - 1];
+    if (!last || last.nesting === 1) return -1;
+    if (last.nesting === 0) return idx - 1;
 
-    const prevToken = tokens[prevEnd];
+    let i = idx - 2;
+    while (i >= 0 && !(tokens[i].nesting === 1 && tokens[i].level === last.level)) i--;
+    return i;
+}
 
-    if (prevToken.nesting === 0) {
-        // Self-closing block (e.g., fence, html_block)
-        return prevEnd;
-    }
-
-    if (prevToken.nesting === -1) {
-        // Closing token — walk backward to find the matching opening token by tag
-        let depth = 1;
-        let j = prevEnd - 1;
-        while (j >= 0 && depth > 0) {
-            if (tokens[j].tag === prevToken.tag) {
-                if (tokens[j].nesting === 1) depth--;
-                else if (tokens[j].nesting === -1) depth++;
-            }
-            j--;
-        }
-        // After the loop j was decremented one extra time, so the open token is at j+1
-        return j + 1;
-    }
-
-    return -1;
+/** Returns the next number for a caption type, such as "2" or "2.1". */
+function nextNumber(counters: Map<string, number[]>, { type, depth }: CaptionMeta): string {
+    const counter = counters.get(type) ?? [];
+    counters.set(type, counter);
+    while (counter.length <= depth) counter.push(counter.length < depth ? 1 : 0);
+    counter.length = depth + 1;
+    counter[depth]++;
+    return counter.join('.');
 }
 
 function captionCoreRule(state: any): void {
-    const tokens = state.tokens;
-    let i = 0;
+    const { tokens } = state;
+    const counters = new Map<string, number[]>();
 
-    while (i < tokens.length) {
-        if (tokens[i].type !== 'caption_open') {
-            i++;
-            continue;
-        }
+    for (let i = 0; i < tokens.length; i++) {
+        if (tokens[i].type !== 'caption_open') continue;
+        const meta: CaptionMeta = tokens[i].meta;
+        const close = tokens.findIndex((token: any, idx: number) => idx > i && token.type === 'caption_close');
 
-        const captionOpenIdx = i;
-
-        // Find the matching caption_close
-        let captionCloseIdx = captionOpenIdx + 1;
-        while (captionCloseIdx < tokens.length && tokens[captionCloseIdx].type !== 'caption_close') {
-            captionCloseIdx++;
-        }
-        if (captionCloseIdx >= tokens.length) {
-            i = captionCloseIdx;
-            continue;
-        }
-
-        const prevStart = findPrecedingBlockStart(tokens, captionOpenIdx);
-        if (prevStart < 0) {
-            i = captionCloseIdx + 1;
-            continue;
-        }
-
-        // Insert <figure> before the preceding block
         const figureOpen = new state.Token('figure_open', 'figure', 1);
         figureOpen.block = true;
-        tokens.splice(prevStart, 0, figureOpen);
-
-        // All indices shift by 1 after the splice
-        const newCaptionOpenIdx = captionOpenIdx + 1;
-        const newCaptionCloseIdx = captionCloseIdx + 1;
-
-        // Insert </figure> after caption_close
         const figureClose = new state.Token('figure_close', 'figure', -1);
         figureClose.block = true;
-        tokens.splice(newCaptionCloseIdx + 1, 0, figureClose);
 
-        // Advance past the inserted figure_close
-        i = newCaptionCloseIdx + 2;
+        const prefix = PREFIXES[meta.type];
+        if (prefix) {
+            const number = meta.number ?? nextNumber(counters, meta);
+            tokens[i].meta = { ...meta, prefix: `${prefix} ${number}.` };
+            figureOpen.attrSet('id', `__${meta.type}_${number.replace(/\./g, '_')}`);
+        }
+        applyAttrs(figureOpen, meta.attrs);
+
+        const start = findPrecedingBlockStart(tokens, i);
+        const content = start < 0 ? [] : tokens.slice(start, i);
+        const caption = tokens.slice(i, close + 1);
+        const figure = [figureOpen, ...(meta.above ? [...caption, ...content] : [...content, ...caption]), figureClose];
+        tokens.splice(i - content.length, content.length + caption.length, ...figure);
+        i += 1 + caption.length;
     }
 }
 
@@ -141,8 +127,13 @@ export function captionPlugin(md: any): void {
 
     md.core.ruler.push('mkdocs_caption_figure', captionCoreRule);
 
-    md.renderer.rules['figure_open'] = () => '<figure>\n';
+    md.renderer.rules['figure_open'] = (tokens: any[], idx: number, _options: any, _env: any, self: any) =>
+        `<figure${self.renderAttrs(tokens[idx])}>\n`;
     md.renderer.rules['figure_close'] = () => '</figure>\n';
-    md.renderer.rules['caption_open'] = () => '<figcaption>';
+    md.renderer.rules['caption_open'] = (tokens: any[], idx: number) => {
+        const { prefix, above } = tokens[idx].meta;
+        return `<figcaption${above ? ' class="above"' : ''}>` +
+            (prefix ? `<span class="caption-prefix">${prefix}</span> ` : '');
+    };
     md.renderer.rules['caption_close'] = () => '</figcaption>\n';
 }

@@ -20,6 +20,12 @@
     background-color: rgba(68, 138, 255, 0.1);
 }
 
+.admonition > :last-child,
+.tabbed-block > :last-child,
+.grid > .card > :last-child {
+    margin-bottom: 0;
+}
+
 /* Admonitions without a title bar */
 div.admonition > :first-child:not(.admonition-title) {
     margin-top: 0.8em;
@@ -27,23 +33,6 @@ div.admonition > :first-child:not(.admonition-title) {
 
 details.admonition > summary {
     cursor: pointer;
-}
-
-details.admonition > summary::marker {
-    content: "";
-}
-
-details.admonition > summary::before {
-    content: "▶ ";
-    font-size: 0.7em;
-    vertical-align: middle;
-    margin-right: 0.4em;
-    display: inline-block;
-    transition: transform 0.2s;
-}
-
-details.admonition[open] > summary::before {
-    content: "▼ ";
 }
 
 /* --- Type-specific colors --- */
@@ -156,6 +145,111 @@ details.admonition[open] > summary::before {
     background-color: rgba(158, 158, 158, 0.1);
 }
 
+/* --- Type icons, from Material Design Icons (Apache License 2.0) --- */
+
+.admonition {
+    --admonition-color: #448aff;
+    --admonition-icon: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12,2C6.47,2 2,6.47 2,12C2,17.53 6.47,22 12,22C17.53,22 22,17.53 22,12C22,6.47 17.53,2 12,2M15.1,7.07C15.24,7.07 15.38,7.12 15.5,7.23L16.77,8.5C17,8.72 17,9.07 16.77,9.28L15.77,10.28L13.72,8.23L14.72,7.23C14.82,7.12 14.96,7.07 15.1,7.07M13.13,8.81L15.19,10.87L9.13,16.93H7.07V14.87L13.13,8.81Z'/></svg>");
+}
+
+.admonition.abstract, .admonition.summary, .admonition.tldr {
+    --admonition-color: #00b0ff;
+    --admonition-icon: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M17,9H7V7H17M17,13H7V11H17M14,17H7V15H14M12,3A1,1 0 0,1 13,4A1,1 0 0,1 12,5A1,1 0 0,1 11,4A1,1 0 0,1 12,3M19,3H14.82C14.4,1.84 13.3,1 12,1C10.7,1 9.6,1.84 9.18,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z'/></svg>");
+}
+
+.admonition.info, .admonition.todo {
+    --admonition-color: #00b8d4;
+    --admonition-icon: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z'/></svg>");
+}
+
+.admonition.tip, .admonition.hint, .admonition.important {
+    --admonition-color: #00bfa5;
+    --admonition-icon: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M17.66 11.2C17.43 10.9 17.15 10.64 16.89 10.38C16.22 9.78 15.46 9.35 14.82 8.72C13.33 7.26 13 4.85 13.95 3C13 3.23 12.17 3.75 11.46 4.32C8.87 6.4 7.85 10.07 9.07 13.22C9.11 13.32 9.15 13.42 9.15 13.55C9.15 13.77 9 13.97 8.8 14.05C8.57 14.15 8.33 14.09 8.14 13.93C8.08 13.88 8.04 13.83 8 13.76C6.87 12.33 6.69 10.28 7.45 8.64C5.78 10 4.87 12.3 5 14.47C5.06 14.97 5.12 15.47 5.29 15.97C5.43 16.57 5.7 17.17 6 17.7C7.08 19.43 8.95 20.67 10.96 20.92C13.1 21.19 15.39 20.8 17.03 19.32C18.86 17.66 19.5 15 18.56 12.72L18.43 12.46C18.22 12 17.66 11.2 17.66 11.2M14.5 17.5C14.22 17.74 13.76 18 13.4 18.1C12.28 18.5 11.16 17.94 10.5 17.28C11.69 17 12.4 16.12 12.61 15.23C12.78 14.43 12.46 13.77 12.33 13C12.21 12.26 12.23 11.63 12.5 10.94C12.69 11.32 12.89 11.7 13.13 12C13.9 13 15.11 13.44 15.37 14.8C15.41 14.94 15.43 15.08 15.43 15.23C15.46 16.05 15.1 16.95 14.5 17.5H14.5Z'/></svg>");
+}
+
+.admonition.success, .admonition.check, .admonition.done {
+    --admonition-color: #00c853;
+    --admonition-icon: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z'/></svg>");
+}
+
+.admonition.question, .admonition.help, .admonition.faq {
+    --admonition-color: #64dd17;
+    --admonition-icon: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z'/></svg>");
+}
+
+.admonition.warning, .admonition.caution, .admonition.attention {
+    --admonition-color: #ff9100;
+    --admonition-icon: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M13 14H11V9H13M13 18H11V16H13M1 21H23L12 2L1 21Z'/></svg>");
+}
+
+.admonition.failure, .admonition.fail, .admonition.missing {
+    --admonition-color: #ff5252;
+    --admonition-icon: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z'/></svg>");
+}
+
+.admonition.danger, .admonition.error {
+    --admonition-color: #ff1744;
+    --admonition-icon: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M11.5,20L16.36,10.27H13V4L8,13.73H11.5V20M12,2C14.75,2 17.1,3 19.05,4.95C21,6.9 22,9.25 22,12C22,14.75 21,17.1 19.05,19.05C17.1,21 14.75,22 12,22C9.25,22 6.9,21 4.95,19.05C3,17.1 2,14.75 2,12C2,9.25 3,6.9 4.95,4.95C6.9,3 9.25,2 12,2Z'/></svg>");
+}
+
+.admonition.bug {
+    --admonition-color: #f50057;
+    --admonition-icon: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M11 13H13V14H11V13M21 5V11C21 16.5 17.2 21.7 12 23C6.8 21.7 3 16.5 3 11V5L12 1L21 5M17 10H14.8C14.6 9.4 14.2 8.9 13.7 8.5L14.9 7.3L14.2 6.6L12.8 8H12C11.8 8 11.5 8 11.3 8.1L9.9 6.6L9.1 7.4L10.3 8.6C9.8 8.9 9.4 9.4 9.2 10H7V11H9V12H7V13H9V14H7V15H9.2C9.6 16.2 10.7 17 12 17S14.4 16.2 14.8 15H17V14H15V13H17V12H15V11H17V10M11 12H13V11H11V12Z'/></svg>");
+}
+
+.admonition.example {
+    --admonition-color: #7c4dff;
+    --admonition-icon: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M7,2V4H8V18A4,4 0 0,0 12,22A4,4 0 0,0 16,18V4H17V2H7M11,16C10.4,16 10,15.6 10,15C10,14.4 10.4,14 11,14C11.6,14 12,14.4 12,15C12,15.6 11.6,16 11,16M13,12C12.4,12 12,11.6 12,11C12,10.4 12.4,10 13,10C13.6,10 14,10.4 14,11C14,11.6 13.6,12 13,12M14,7H10V4H14V7Z'/></svg>");
+}
+
+.admonition.quote, .admonition.cite {
+    --admonition-color: #9e9e9e;
+    --admonition-icon: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14,17H17L19,13V7H13V13H16M6,17H9L11,13V7H5V13H8L6,17Z'/></svg>");
+}
+
+.admonition > .admonition-title {
+    position: relative;
+    padding-left: 2.6em;
+}
+
+.admonition > .admonition-title::before {
+    content: "";
+    position: absolute;
+    top: 0.65em;
+    left: 0.8em;
+    width: 1.2em;
+    height: 1.2em;
+    background-color: var(--admonition-color);
+    -webkit-mask: var(--admonition-icon) center / contain no-repeat;
+    mask: var(--admonition-icon) center / contain no-repeat;
+}
+
+details.admonition > summary.admonition-title {
+    padding-right: 2.4em;
+    list-style: none;
+}
+
+details.admonition > summary.admonition-title::-webkit-details-marker {
+    display: none;
+}
+
+details.admonition > summary.admonition-title::after {
+    content: "";
+    position: absolute;
+    top: 0.65em;
+    right: 0.8em;
+    width: 1.2em;
+    height: 1.2em;
+    background-color: var(--admonition-color);
+    -webkit-mask: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/></svg>") center / contain no-repeat;
+    mask: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/></svg>") center / contain no-repeat;
+    transition: transform 0.2s;
+}
+
+details.admonition[open] > summary.admonition-title::after {
+    transform: rotate(90deg);
+}
+
 /* --- Inline admonitions --- */
 
 .admonition.inline {
@@ -200,7 +294,7 @@ details.admonition[open] > summary::before {
     opacity: 1;
 }
 
-/* Active tab label highlighting — up to 10 tabs */
+/* Active tab label highlighting — up to 20 tabs */
 .tabbed-set > input:nth-child(1):checked ~ label:nth-of-type(1),
 .tabbed-set > input:nth-child(2):checked ~ label:nth-of-type(2),
 .tabbed-set > input:nth-child(3):checked ~ label:nth-of-type(3),
@@ -210,7 +304,17 @@ details.admonition[open] > summary::before {
 .tabbed-set > input:nth-child(7):checked ~ label:nth-of-type(7),
 .tabbed-set > input:nth-child(8):checked ~ label:nth-of-type(8),
 .tabbed-set > input:nth-child(9):checked ~ label:nth-of-type(9),
-.tabbed-set > input:nth-child(10):checked ~ label:nth-of-type(10) {
+.tabbed-set > input:nth-child(10):checked ~ label:nth-of-type(10),
+.tabbed-set > input:nth-child(11):checked ~ label:nth-of-type(11),
+.tabbed-set > input:nth-child(12):checked ~ label:nth-of-type(12),
+.tabbed-set > input:nth-child(13):checked ~ label:nth-of-type(13),
+.tabbed-set > input:nth-child(14):checked ~ label:nth-of-type(14),
+.tabbed-set > input:nth-child(15):checked ~ label:nth-of-type(15),
+.tabbed-set > input:nth-child(16):checked ~ label:nth-of-type(16),
+.tabbed-set > input:nth-child(17):checked ~ label:nth-of-type(17),
+.tabbed-set > input:nth-child(18):checked ~ label:nth-of-type(18),
+.tabbed-set > input:nth-child(19):checked ~ label:nth-of-type(19),
+.tabbed-set > input:nth-child(20):checked ~ label:nth-of-type(20) {
     opacity: 1;
     border-bottom-color: #448aff;
 }
@@ -223,7 +327,7 @@ details.admonition[open] > summary::before {
     display: none;
 }
 
-/* Show the active tab content — up to 10 tabs */
+/* Show the active tab content — up to 20 tabs */
 .tabbed-set > input:nth-child(1):checked ~ .tabbed-content > .tabbed-block:nth-child(1),
 .tabbed-set > input:nth-child(2):checked ~ .tabbed-content > .tabbed-block:nth-child(2),
 .tabbed-set > input:nth-child(3):checked ~ .tabbed-content > .tabbed-block:nth-child(3),
@@ -233,7 +337,17 @@ details.admonition[open] > summary::before {
 .tabbed-set > input:nth-child(7):checked ~ .tabbed-content > .tabbed-block:nth-child(7),
 .tabbed-set > input:nth-child(8):checked ~ .tabbed-content > .tabbed-block:nth-child(8),
 .tabbed-set > input:nth-child(9):checked ~ .tabbed-content > .tabbed-block:nth-child(9),
-.tabbed-set > input:nth-child(10):checked ~ .tabbed-content > .tabbed-block:nth-child(10) {
+.tabbed-set > input:nth-child(10):checked ~ .tabbed-content > .tabbed-block:nth-child(10),
+.tabbed-set > input:nth-child(11):checked ~ .tabbed-content > .tabbed-block:nth-child(11),
+.tabbed-set > input:nth-child(12):checked ~ .tabbed-content > .tabbed-block:nth-child(12),
+.tabbed-set > input:nth-child(13):checked ~ .tabbed-content > .tabbed-block:nth-child(13),
+.tabbed-set > input:nth-child(14):checked ~ .tabbed-content > .tabbed-block:nth-child(14),
+.tabbed-set > input:nth-child(15):checked ~ .tabbed-content > .tabbed-block:nth-child(15),
+.tabbed-set > input:nth-child(16):checked ~ .tabbed-content > .tabbed-block:nth-child(16),
+.tabbed-set > input:nth-child(17):checked ~ .tabbed-content > .tabbed-block:nth-child(17),
+.tabbed-set > input:nth-child(18):checked ~ .tabbed-content > .tabbed-block:nth-child(18),
+.tabbed-set > input:nth-child(19):checked ~ .tabbed-content > .tabbed-block:nth-child(19),
+.tabbed-set > input:nth-child(20):checked ~ .tabbed-content > .tabbed-block:nth-child(20) {
     display: block;
 }
 
@@ -445,3 +559,159 @@ ins {
     margin: 0 0.4em 0 -1.4em;
     vertical-align: middle;
 }
+
+figcaption.above {
+    caption-side: top;
+    margin: 0 0 0.4em;
+}
+
+.caption-prefix {
+    font-weight: 600;
+}
+
+/* ---------- Light and dark images ---------- */
+
+/* VS Code keeps the original path in data-src */
+.vscode-dark img[data-src$="#only-light"],
+.vscode-dark img[data-src$="#gh-light-mode-only"],
+.vscode-high-contrast:not(.vscode-high-contrast-light) img[data-src$="#only-light"],
+.vscode-high-contrast:not(.vscode-high-contrast-light) img[data-src$="#gh-light-mode-only"],
+.vscode-light img[data-src$="#only-dark"],
+.vscode-light img[data-src$="#gh-dark-mode-only"],
+.vscode-high-contrast-light img[data-src$="#only-dark"],
+.vscode-high-contrast-light img[data-src$="#gh-dark-mode-only"] {
+    display: none;
+}
+
+/* ---------- Icons and emojis ---------- */
+
+.twemoji {
+    display: inline-block;
+    vertical-align: text-top;
+    line-height: 1;
+}
+
+.twemoji > svg {
+    display: block;
+    width: auto;
+    height: 1.25em;
+}
+
+.twemoji > svg:not([fill="none"]) {
+    fill: currentColor;
+}
+
+.twemoji.lg { font-size: 1.5em; }
+.twemoji.xl { font-size: 2.25em; }
+.twemoji.xxl { font-size: 3em; }
+.twemoji.xxxl { font-size: 4em; }
+.twemoji.middle { vertical-align: middle; }
+
+/* ---------- Footnotes ---------- */
+
+.footnote {
+    font-size: 0.9em;
+    color: var(--vscode-descriptionForeground, #666);
+}
+
+.footnote-backref {
+    text-decoration: none;
+}
+
+/* ---------- Definition lists and abbreviations ---------- */
+
+dt {
+    font-weight: 600;
+}
+
+dd {
+    margin: 0.4em 0 1em 2em;
+}
+
+abbr[title] {
+    text-decoration: none;
+    border-bottom: 1px dotted currentColor;
+    cursor: help;
+}
+
+/* ---------- Critic markup ---------- */
+
+.critic {
+    padding: 0 0.2em;
+    border-radius: 2px;
+    text-decoration: none;
+}
+
+del.critic { background-color: rgba(255, 82, 82, 0.2); text-decoration: line-through; }
+ins.critic { background-color: rgba(0, 200, 83, 0.2); }
+
+.critic.block {
+    display: block;
+    padding: 0.1em 0.8em;
+    margin: 1em 0;
+}
+
+.critic.block > :last-child {
+    margin-bottom: 0;
+}
+
+.critic.comment {
+    color: var(--vscode-descriptionForeground, #666);
+    font-style: italic;
+}
+
+.critic.comment::before { content: "/* "; }
+.critic.comment::after { content: " */"; }
+
+/* ---------- Annotations ---------- */
+
+.md-annotation {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.3em;
+    height: 1.3em;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    font: inherit;
+    line-height: 1;
+    vertical-align: text-bottom;
+    cursor: pointer;
+    color: var(--vscode-button-foreground, #fff);
+    background-color: var(--vscode-button-background, #4051b5);
+}
+
+.md-annotation::before {
+    content: "+";
+    font-weight: 700;
+}
+
+.md-annotation:hover {
+    background-color: var(--vscode-button-hoverBackground, #526cfe);
+}
+
+.md-annotation-body[popover] {
+    width: max-content;
+    max-width: min(24rem, 90vw);
+    padding: 0.6em 0.9em;
+    border: 1px solid var(--vscode-editorHoverWidget-border, #ccc);
+    border-radius: 4px;
+    color: var(--vscode-editorHoverWidget-foreground, inherit);
+    background-color: var(--vscode-editorHoverWidget-background, #fff);
+    box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.2));
+}
+
+/* Without anchor positioning, popovers open in the center of the preview */
+@supports (position-area: bottom) {
+    .md-annotation-body[popover] {
+        inset: auto;
+        margin: 0.4em 0;
+        position-area: bottom span-right;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+}
+
+.md-annotation-body > :first-child { margin-top: 0; }
+.md-annotation-body > :last-child,
+.md-annotation-body > :nth-last-child(2):has(+ .md-annotation-list) { margin-bottom: 0; }

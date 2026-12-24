@@ -13,14 +13,12 @@
  * element on a single line. Anything else is left to the default HTML rule.
  */
 
+import { getLine, pushInline, tokenizeRange } from './block-utils';
+
 const OPEN_RE = /^<([a-zA-Z][\w-]*)((?:\s+[^\s=<>"'/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>=]+))?)*)\s*>/;
 const MARKDOWN_ATTR_RE = /\s+markdown(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>=]+)))?(?=\s|$)/;
 const FENCE_RE = /^\s*(`{3,}|~{3,})/;
 const SPAN_TAGS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'summary', 'figcaption', 'span', 'a', 'dt']);
-
-function getLine(state: any, line: number): string {
-    return state.src.slice(state.bMarks[line] + state.tShift[line], state.eMarks[line]);
-}
 
 /** Returns the line holding only the matching closing tag, or -1. */
 function findClosingLine(state: any, tag: string, startLine: number, endLine: number): number {
@@ -54,13 +52,6 @@ function pushTag(state: any, nesting: 1 | -1, html: string, map?: [number, numbe
     token.block = true;
     token.content = html;
     if (map) token.map = map;
-}
-
-function pushInline(state: any, content: string, map: [number, number]): void {
-    const token = state.push('inline', '', 0);
-    token.content = content;
-    token.children = [];
-    token.map = map;
 }
 
 function mdInHtmlRule(state: any, startLine: number, endLine: number, silent: boolean): boolean {
@@ -105,13 +96,7 @@ function mdInHtmlRule(state: any, startLine: number, endLine: number, silent: bo
     if (span) {
         pushInline(state, state.getLines(startLine + 1, closeLine, state.blkIndent, false).trim(), [startLine + 1, closeLine]);
     } else {
-        const oldLineMax = state.lineMax;
-        const oldParentType = state.parentType;
-        state.lineMax = closeLine;
-        state.parentType = 'root';
-        state.md.block.tokenize(state, startLine + 1, closeLine);
-        state.lineMax = oldLineMax;
-        state.parentType = oldParentType;
+        tokenizeRange(state, startLine + 1, closeLine);
     }
     pushTag(state, -1, closeHtml);
 

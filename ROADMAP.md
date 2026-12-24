@@ -1,4 +1,4 @@
-# Roadmap: missing Material for MkDocs / Zensical features
+# Roadmap: Material for MkDocs / Zensical features
 
 Reviewed on 2026-12-24 against Material for MkDocs 9.8.3, Zensical 0.1.7 and PyMdown Extensions 14.0.1.
 
@@ -6,9 +6,9 @@ Material for MkDocs is in maintenance mode: it gets no new features, and upstrea
 
 "Today" is what this extension outputs with a `markdown-it` instance (`html` and `linkify` on), outside VS Code. Priority is a judgement based on how common the syntax is, whether other features need it, and open issues. Size is a rough estimate: S, M or L.
 
-## Priority 1: common syntax
+**State:** items 1 to 7 are in 0.2.0, and items 8 to 24 in 0.3.0. "Today" describes 0.1.7, before that work.
 
-Items 1 to 7 are done in 0.2.0; "Today" describes 0.1.7.
+## Priority 1: common syntax
 
 | # | Feature | Syntax | Today | Size |
 |---|---|---|---|---|
@@ -60,11 +60,9 @@ Icons are common but costly: the full sets hold thousands of SVGs, which affects
 - [Zensical Directives](https://zensical.org/docs/authoring/directives/) (`@if`, `@var`, `@use`): early access. Revisit at general availability.
 - Site features (navigation, search, blog, tags, social cards) and macros: they need a real site build.
 
-## Proposed releases
+## Known differences
 
-| Release | Items | Result |
-|---|---|---|
-| 0.2.0 (done) | 1 to 7 | Fixes the bugs and closes #3 |
-| 0.3.0 | 8 to 10 | Icons, annotations and footnotes |
-| 0.4.0 | 11 to 17 | Closes #2 and finishes the common syntax |
-| Later | 18 to 24 | On request |
+- Snippets are not downloaded from URLs.
+- Icons added with `custom_icons` are not read.
+- Annotations open in a popover. Before VS Code 1.86 or so, which has no popovers, their content shows below the text.
+- The configuration is searched for option names, not fully parsed, and applies to the whole workspace.

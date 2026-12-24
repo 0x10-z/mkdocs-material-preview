@@ -15,17 +15,13 @@
  * Nesting is supported via recursive tokenization.
  */
 
+import { getLine, pushInline, tokenizeRange } from './block-utils';
+
 // Without a quoted title, only these words may follow the type. Python-Markdown accepts any,
 // but that would turn sentences starting with "!!!" into admonitions.
 const MODIFIERS = new Set(['inline', 'end', 'annotate']);
 
 const MARKER_RE = /^(!{3}|\?{3}\+?)\s*(\w[\w-]*(?:\s+[\w-]+)*)?\s*(?:"(.*)")?\s*$/;
-
-function getLine(state: any, line: number): string {
-    const start = state.bMarks[line] + state.tShift[line];
-    const end = state.eMarks[line];
-    return state.src.slice(start, end);
-}
 
 function admonitionRule(state: any, startLine: number, endLine: number, silent: boolean): boolean {
     const lineText = getLine(state, startLine);
@@ -62,47 +58,41 @@ function admonitionRule(state: any, startLine: number, endLine: number, silent: 
         nextLine++;
     }
 
-    // --- Emit tokens ---
-
-    // Open
-    let tokenOpen = state.push('admonition_open', collapsible ? 'details' : 'div', 1);
-    tokenOpen.block = true;
-    tokenOpen.meta = { classes, collapsible, expanded };
-    tokenOpen.map = [startLine, nextLine];
-
-    // An empty title removes the title bar, except in collapsibles, which need it to toggle
-    if (title || collapsible) {
-        // Title open
-        let tokenTitleOpen = state.push('admonition_title_open', collapsible ? 'summary' : 'p', 1);
-        tokenTitleOpen.meta = { collapsible };
-
-        // Title inline content
-        let tokenInline = state.push('inline', '', 0);
-        tokenInline.content = title;
-        tokenInline.children = [];
-
-        // Title close
-        state.push('admonition_title_close', collapsible ? 'summary' : 'p', -1);
-    }
-
-    // Parse nested content with increased indentation
-    const oldIndent = state.blkIndent;
-    state.blkIndent = contentIndent;
-    const oldParentType = state.parentType;
-    state.parentType = 'admonition';
-
-    // Tokenize the nested content
-    state.md.block.tokenize(state, startLine + 1, nextLine);
-
-    state.blkIndent = oldIndent;
-    state.parentType = oldParentType;
-
-    // Close
-    let tokenClose = state.push('admonition_close', collapsible ? 'details' : 'div', -1);
-    tokenClose.block = true;
+    pushAdmonition(state, { classes, title, collapsible, expanded, map: [startLine, nextLine] },
+        () => tokenizeRange(state, startLine + 1, nextLine, contentIndent));
 
     state.line = nextLine;
     return true;
+}
+
+export interface Admonition {
+    classes: string[];
+    title: string;
+    collapsible: boolean;
+    expanded: boolean;
+    map: [number, number];
+}
+
+/** Emits the tokens of an admonition. Also used by the PyMdown blocks plugin. */
+export function pushAdmonition(state: any, admonition: Admonition, pushContent: () => void): any {
+    const { classes, title, collapsible, expanded, map } = admonition;
+
+    const open = state.push('admonition_open', collapsible ? 'details' : 'div', 1);
+    open.block = true;
+    open.meta = { classes, collapsible, expanded };
+    open.map = map;
+
+    // An empty title removes the title bar, except in collapsibles, which need it to toggle
+    if (title || collapsible) {
+        state.push('admonition_title_open', collapsible ? 'summary' : 'p', 1).meta = { collapsible };
+        pushInline(state, title);
+        state.push('admonition_title_close', collapsible ? 'summary' : 'p', -1);
+    }
+
+    pushContent();
+
+    state.push('admonition_close', collapsible ? 'details' : 'div', -1).block = true;
+    return open;
 }
 
 export function admonitionPlugin(md: any): void {
@@ -113,11 +103,15 @@ export function admonitionPlugin(md: any): void {
     md.renderer.rules['admonition_open'] = (tokens: any[], idx: number) => {
         const token = tokens[idx];
         const { classes, collapsible, expanded } = token.meta;
-        const classAttr = ['admonition', ...classes].join(' ');
+        const attrs = (token.attrs || []).filter(([name]: string[]) => name === 'id' || name === 'class');
+        const id = attrs.find(([name]: string[]) => name === 'id')?.[1];
+        const extra = attrs.find(([name]: string[]) => name === 'class')?.[1];
+        const classAttr = md.utils.escapeHtml(['admonition', ...classes, ...(extra ? [extra] : [])].join(' '));
+        const idAttr = id ? ` id="${md.utils.escapeHtml(id)}"` : '';
         if (collapsible) {
-            return `<details class="${classAttr}"${expanded ? ' open' : ''}>\n`;
+            return `<details${idAttr} class="${classAttr}"${expanded ? ' open' : ''}>\n`;
         }
-        return `<div class="${classAttr}">\n`;
+        return `<div${idAttr} class="${classAttr}">\n`;
     };
 
     md.renderer.rules['admonition_close'] = (tokens: any[], idx: number) => {

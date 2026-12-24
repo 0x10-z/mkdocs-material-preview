@@ -1,33 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import MarkdownIt from 'markdown-it';
-import { admonitionPlugin } from '../src/plugins/admonition';
-import { contentTabsPlugin } from '../src/plugins/content-tabs';
-import { codeEnhancementsPlugin } from '../src/plugins/code-enhancements';
-import { captionPlugin } from '../src/plugins/caption';
-import { attrListPlugin } from '../src/plugins/attr-list';
-import { mdInHtmlPlugin } from '../src/plugins/md-in-html';
-import { formattingPlugin } from '../src/plugins/formatting';
-import { taskListsPlugin } from '../src/plugins/task-lists';
+import { createMd } from './helpers';
 
 /**
  * Verifies that standard Markdown rendering is not broken
  * when all plugins are active.
  */
 
-function createMd(): MarkdownIt {
-    const md = new MarkdownIt();
-    md.use(admonitionPlugin);
-    md.use(contentTabsPlugin);
-    md.use(codeEnhancementsPlugin);
-    md.use(captionPlugin);
-    md.use(attrListPlugin);
-    md.use(mdInHtmlPlugin);
-    md.use(formattingPlugin);
-    md.use(taskListsPlugin);
-    return md;
-}
-
-const md = createMd();
+const md = createMd({ html: false });
 const baseline = new MarkdownIt();
 
 function expectSameAsBaseline(input: string) {
@@ -108,6 +88,9 @@ describe('standard markdown is not broken by plugins', () => {
         expectSameAsBaseline('a == b, i++ and ++j, C++ and D++, 2^10 and 2^5, ~/a and ~/b');
         expectSameAsBaseline('Note[^1][^2] and `==code==`');
         expectSameAsBaseline('- [link](x.md)\n- [x]no space');
+        expectSameAsBaseline('At 10:30:45, std::vector::x and :unknown:');
+        expectSameAsBaseline('(c) 2026 --> 1/2 of \\(x\\)');
+        expectSameAsBaseline('/// unknown\nx\n///');
     });
 
     it('complex document', () => {

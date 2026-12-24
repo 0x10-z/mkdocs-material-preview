@@ -11,6 +11,8 @@
  * in braces such as `{name}` is left alone.
  */
 
+import { applyAttrs } from './block-utils';
+
 type Attr = [name: string, value: string];
 
 const ITEM_RE = /\s*(?:([A-Za-z_:][\w:.-]*)=(?:"([^"]*)"|'([^']*)'|([^\s"'=}]+))|([.#]?[A-Za-z_][\w:-]*))(?=\s|$)/y;
@@ -48,13 +50,6 @@ export function parseAttrs(source: string): Attr[] | null {
     return explicit ? attrs : null;
 }
 
-function applyAttrs(token: any, attrs: Attr[]): void {
-    for (const [name, value] of attrs) {
-        if (name === 'class') token.attrJoin(name, value);
-        else token.attrSet(name, value);
-    }
-}
-
 // --- Inline elements ---
 
 function inlineRule(state: any, silent: boolean): boolean {
@@ -84,7 +79,7 @@ function findInlineTarget(tokens: any[], idx: number): any | null {
     if (i < 0) return null;
 
     const token = tokens[i];
-    if (token.type === 'image' || token.type === 'code_inline') return token;
+    if (['image', 'code_inline', 'icon'].includes(token.type)) return token;
     if (token.nesting !== -1) return null;
 
     let depth = 0;

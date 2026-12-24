@@ -6,39 +6,64 @@ A VS Code extension that enhances the built-in Markdown preview to render **Mate
 
 ### Supported Components
 
-- **Admonitions** — `!!! type "title"` (standard), `??? type` (collapsible), `???+ type` (collapsible, open)
-- **Content Tabs** — `=== "Tab Title"` with CSS-only tab switching
-- **Code Enhancements** — `title="file.py"`, `hl_lines="2 4-6"`, `linenums="1"` on fenced code blocks
-- **Attribute lists** — `{ .class #id key="value" }`, used by buttons, aligned images and cards
-- **Markdown in HTML** — `<div markdown>`, used by grids
-- **Formatting** — `==mark==`, `^^ins^^`, `^sup^`, `~sub~`, `++keys++`
-- **Task lists** — `- [x]`
-
-Missing features are listed by priority in `ROADMAP.md`.
+`README.md` lists the supported syntax, and `ROADMAP.md` the state of every Material feature, including what is out of scope and why.
 
 ## Architecture
 
 The extension uses VS Code's **Markdown Extension API**:
 - `markdown.markdownItPlugins` — registers custom `markdown-it` block-level parser rules
 - `markdown.previewStyles` — injects CSS to style the rendered components
+- `markdown.previewScripts` — `media/preview.js`, only for linked tabs; prefer solutions without scripts
 
-No external runtime dependencies. All parsing is done via custom `markdown-it` plugins written in TypeScript.
+No runtime dependencies: plugins are written in TypeScript, and icons are packed from npm dev dependencies at build time.
 
 ### Key Files
 
 | File | Purpose |
 |---|---|
-| `src/extension.ts` | Entry point; returns `extendMarkdownIt` with all plugins |
-| `src/plugins/admonition.ts` | Block rule for `!!!`/`???` admonition syntax |
-| `src/plugins/content-tabs.ts` | Block rule for `===` tab syntax |
-| `src/plugins/code-enhancements.ts` | Fence renderer wrapper for title/highlight/linenums |
-| `src/plugins/attr-list.ts` | Attribute lists on inline elements, headings, paragraphs, list items and fences |
-| `src/plugins/md-in-html.ts` | Block rule for HTML elements with the `markdown` attribute |
-| `src/plugins/formatting.ts` | Inline rules for mark, ins, sup, sub and keys |
-| `src/plugins/keys.ts` | Key names and aliases for `++ctrl++` |
-| `src/plugins/task-lists.ts` | Checkboxes in list items |
-| `media/mkdocs-material.css` | All visual styling (admonition colors, tab layout, code enhancements) |
-| `samples/` | Test markdown files for each component |
+| `src/extension.ts` | Entry point; reads the project configuration and returns `extendMarkdownIt` |
+| `src/markdown.ts` | Registers all plugins. The order matters |
+| `src/project.ts` | Options from `mkdocs.yml` / `zensical.toml`, and safe reading of snippets |
+| `src/plugins/block-utils.ts` | Shared helpers: `tokenizeRange`, `pushInline`, `findClose`... Use them in new block rules |
+| `src/plugins/admonition.ts` | `!!!` / `???`; exports `pushAdmonition` |
+| `src/plugins/content-tabs.ts` | `===`; exports `pushTabs` |
+| `src/plugins/blocks.ts` | PyMdown blocks (`/// name`); exports `parseBlock` |
+| `src/plugins/caption.ts` | `/// caption`, `figure-caption`, `table-caption` |
+| `src/plugins/callouts.ts` | `> [!NOTE]` |
+| `src/plugins/code-enhancements.ts` | Fence renderer: title, highlighted lines, line numbers |
+| `src/plugins/annotations.ts` | `(1)` markers in text and code |
+| `src/plugins/attr-list.ts` | `{ .class #id key="value" }` |
+| `src/plugins/md-in-html.ts` | `<div markdown>`, used by grids |
+| `src/plugins/formatting.ts`, `keys.ts` | Mark, ins, sup, sub and keys |
+| `src/plugins/critic.ts` | Critic markup |
+| `src/plugins/definitions.ts` | Definition lists and abbreviations |
+| `src/plugins/footnotes.ts` | Footnotes |
+| `src/plugins/icons.ts` | Icons and emojis |
+| `src/plugins/smart-text.ts` | Smart symbols, `\(math\)` and highlighted inline code |
+| `src/plugins/snippets.ts` | `--8<--` |
+| `src/plugins/task-lists.ts` | `- [x]` |
+| `scripts/build-data.js` | Packs icons, emojis and licenses into `dist/data` |
+| `media/mkdocs-material.css` | All visual styling |
+| `samples/` | One Markdown file per feature. `samples/mkdocs.yml` enables the optional syntax |
+
+## Workflow for Every Change
+
+Do all of this without being asked:
+
+1. Work on a branch and open a pull request. Merge with squash.
+2. Compare new syntax with the output of Python-Markdown and PyMdown Extensions (`pip install mkdocs-material`), which are the reference.
+3. Text that is not MkDocs syntax must render as before. Add ambiguous cases to `test/standard-markdown.test.ts`. If a syntax changes plain text, enable it only through `src/project.ts`.
+4. Add tests in `test/` and a sample in `samples/`.
+5. Update the feature list in `README.md` (it is the Marketplace page), `ROADMAP.md`, and this file if the structure changes.
+6. For visual changes, check the light and dark themes in VS Code and update `media/screenshots/`. Without a desktop, `npm install code-server` runs a real VS Code that Playwright can drive.
+7. Bump the version in `package.json` and `package-lock.json`: minor for features, patch for fixes.
+8. Mention the issues that the pull request closes (`Closes #n`).
+
+Constraints:
+
+- Keep markdown-it on the major version that the VS Code preview uses (14).
+- Keep `@types/vscode` at `^1.75.0`, to match `engines.vscode`.
+- Style with `--vscode-*` variables, so that all themes work.
 
 ## How to Test in Development
 
@@ -58,7 +83,7 @@ No external runtime dependencies. All parsing is done via custom `markdown-it` p
    ```bash
    npm run compile
    ```
-   Or for continuous recompilation during development:
+   This also packs the icons. For continuous recompilation of the TypeScript code, run afterwards:
    ```bash
    npm run watch
    ```
@@ -78,6 +103,10 @@ No external runtime dependencies. All parsing is done via custom `markdown-it` p
    - If running `npm run watch`, TypeScript recompiles automatically
    - In the Development Host, run `Developer: Reload Window` (`Ctrl+Shift+P`) to pick up changes
 
+### Automated Tests
+
+`npm test` packs the icons and runs all tests with Vitest.
+
 ### What to Verify
 
 - Admonitions render with colored left border and title bar
@@ -89,7 +118,8 @@ No external runtime dependencies. All parsing is done via custom `markdown-it` p
 - Code blocks with `title=` show a filename header
 - Code blocks with `hl_lines=` highlight specified lines
 - Code blocks with `linenums=` show line numbers
-- Grids, buttons, aligned images, formatting and task lists render as in `samples/`
+- Every file in `samples/` renders without leftover syntax
+- Annotations open when clicked, and linked tabs change together
 - Regular Markdown (bold, lists, blockquotes, tables) still renders normally
 
 ## Building for Distribution
@@ -103,11 +133,8 @@ This produces a `.vsix` file that can be installed via `Extensions: Install from
 
 ## Publishing
 
-CI publishes to the VS Code Marketplace automatically when a version tag is pushed. After bumping the version in `package.json`, always create and push the tag:
+CI publishes to the VS Code Marketplace when a version tag is pushed. Merging does not publish. After merging a version bump:
 
-```bash
-git tag v<version>
-git push origin v<version>
-```
-
-Without the tag, the new version will not be published.
+1. Create the tag from `main`, either with `git tag v<version> && git push origin v<version>`, or on GitHub under **Releases → New release**. Claude Code on the web can't push tags (403), so give the user the link `https://github.com/0x10-z/mkdocs-material-preview/releases/new?tag=v<version>&target=main&title=v<version>`.
+2. The `publish` job waits for the user to approve the **Production** environment in the Actions run (**Review deployments → Approve and deploy**).
+3. Check that the run succeeds and that the release has the `.vsix`.
