@@ -45,7 +45,10 @@ function startsOtherBlock(state: any, line: number, endLine: number): boolean {
 
 function definitionListRule(state: any, startLine: number, endLine: number, silent: boolean): boolean {
     if (silent) return false;
-    let definition = findTerms(state, startLine, endLine);
+    // A comment can take the place of the term, as in the documentation of Material for MkDocs
+    const previous = state.tokens[state.tokens.length - 1];
+    const followsComment = previous?.type === 'html_block' && previous.level === state.level && /-->\s*$/.test(previous.content);
+    let definition = followsComment && isDefinition(state, startLine, endLine) ? startLine : findTerms(state, startLine, endLine);
     if (definition < 0) return false;
 
     const open = state.push('dl_open', 'dl', 1);
@@ -62,7 +65,7 @@ function definitionListRule(state: any, startLine: number, endLine: number, sile
 
         while (isDefinition(state, definition, endLine)) {
             const end = findItemEnd(state, definition, endLine, state.blkIndent + 4);
-            const tight = !state.isEmpty(definition - 1);
+            const tight = definition > 0 && !state.isEmpty(definition - 1);
 
             const itemOpen = state.push('dd_open', 'dd', 1);
             itemOpen.block = true;

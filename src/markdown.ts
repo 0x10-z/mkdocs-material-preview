@@ -24,7 +24,7 @@ export function usePlugins(md: any, project: Project, dataDir: string): any {
         .use(contentTabsPlugin, project)
         .use(codeEnhancementsPlugin)
         .use(captionPlugin)
-        .use(blocksPlugin)
+        .use(blocksPlugin, project)
         .use(attrListPlugin)
         .use(mdInHtmlPlugin)
         .use(formattingPlugin)

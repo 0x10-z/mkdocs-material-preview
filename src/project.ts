@@ -14,6 +14,8 @@ export class Project {
     smartSymbols = false;
     math = false;
     linkedTabs = false;
+    /** Names of the admonition blocks added by the project, such as `/// version-added`. */
+    readonly blockTypes = new Set<string>();
     /** Directories that snippets are read from. Nothing outside them is read. */
     snippetRoots: string[] = [];
     /** Snippets added to the end of every page, usually a glossary. */
@@ -27,6 +29,10 @@ export class Project {
         this.smartSymbols ||= config.includes('pymdownx.smartsymbols');
         this.math ||= config.includes('pymdownx.arithmatex');
         this.linkedTabs ||= config.includes('content.tabs.link');
+        for (const extension of config.split(/(?=pymdownx\.)/)) {
+            if (!/^pymdownx\.blocks\.(admonition|details)\b/.test(extension)) continue;
+            readList(extension, 'types').forEach(type => this.blockTypes.add(type.toLowerCase()));
+        }
         this.autoAppend.push(...readList(config, 'auto_append'));
 
         const basePaths = readList(config, 'base_path').map(base => base.replace(/^!relative\b.*|^\$config_dir$/, '.'));

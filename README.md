@@ -10,7 +10,7 @@ A VS Code extension that enhances the built-in Markdown preview to render **[Mat
 
 Unlike other solutions, this extension **does not require MkDocs, Python, or any external server**. It works directly on top of VS Code's native Markdown preview by extending its `markdown-it` parser with custom plugins. This makes it the fastest way to preview Material for MkDocs / Zensical syntax — just open the preview and it's there, with zero setup and instant rendering.
 
-![Demo](media/demo.gif)
+![Typing admonitions, tabs, annotations and grids with the preview on the side](media/demo.gif)
 
 ## Features
 
@@ -43,9 +43,10 @@ Some syntax would change plain text, so it is only on if `mkdocs.yml` or `zensic
 | Smart symbols: `(c)`, `-->`, `1/2` | `pymdownx.smartsymbols` |
 | Math with `\(...\)` and `\[...\]` | `pymdownx.arithmatex` |
 | Linked content tabs | `content.tabs.link` |
+| More block types, such as `/// version-added` | `types` of `pymdownx.blocks.admonition` and `pymdownx.blocks.details` |
 | Snippet folders and glossary | `base_path` and `auto_append` of `pymdownx.snippets` |
 
-See the [roadmap](ROADMAP.md) for the state of each feature.
+See the [roadmap](ROADMAP.md) for the state of each feature, and the [changelog](CHANGELOG.md) for what is new.
 
 ## Examples
 
@@ -130,7 +131,7 @@ No extra commands or panels — just use VS Code's built-in Markdown preview:
 
 ### Prerequisites
 
-- VS Code
+- VS Code 1.75 or later
 - Node.js
 
 ### Getting Started

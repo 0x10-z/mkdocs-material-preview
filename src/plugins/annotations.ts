@@ -13,12 +13,13 @@
 import { findClose } from './block-utils';
 
 const MARKER_RE = /\((\d+)\)/;
-// Private use characters mark annotations in code while it is highlighted
-const CODE_MARKER_RE = /\uE000(\d+)\uE001/g;
+// Each annotation in code is one private use character while the code is highlighted, so that it can't be split
+const FIRST_CODE_MARKER = 0x10F000;
+const CODE_MARKER_RE = /[\u{10F000}-\u{10FFFD}]/gu;
 const STRIPPED_COMMENT_RE = /(?:\/\*[ \t]*\((\d+)\)![ \t]*\*\/|<!--[ \t]*\((\d+)\)![ \t]*-->|(?:#|\/\/|--|;|%)[ \t]*\((\d+)\)!)/g;
 const COMMENT_RE = /(?:#|\/\/|\/\*|<!--|--|;|%).*/g;
 
-function renderButton(id: string, number: number | string): string {
+function renderButton(id: string, number: number): string {
     const target = `${id}-${number}`;
     return `<button type="button" class="md-annotation" popovertarget="${target}" ` +
         `style="anchor-name: --${target}" aria-label="Annotation ${number}"></button>`;
@@ -89,7 +90,7 @@ function markCode(fence: any, id: string, count: number): Set<number> {
         const number = parseInt(value, 10);
         if (number < 1 || number > count) return match;
         used.add(number);
-        return `\uE000${number}\uE001`;
+        return String.fromCodePoint(FIRST_CODE_MARKER + number);
     };
     fence.content = fence.content
         .replace(STRIPPED_COMMENT_RE, (match: string, a?: string, b?: string, c?: string) => mark(match, (a ?? b ?? c)!))
@@ -151,6 +152,6 @@ export function annotationsPlugin(md: any): void {
     rules.fence = (tokens: any[], idx: number, ...args: any[]) => {
         const html = fence(tokens, idx, ...args);
         const id = tokens[idx].meta?.annotations;
-        return id ? html.replace(CODE_MARKER_RE, (_match: string, number: string) => renderButton(id, number)) : html;
+        return id ? html.replace(CODE_MARKER_RE, (marker: string) => renderButton(id, marker.codePointAt(0)! - FIRST_CODE_MARKER)) : html;
     };
 }

@@ -31,6 +31,12 @@ describe('annotations plugin', () => {
         expect(html).toMatch(/c: d # see <button[^>]*annotation-0-2/);
     });
 
+    it('keeps markers whole if the highlighter colors numbers', () => {
+        const highlight = (code: string) => code.replace(/\d+/g, '<span class="hljs-number">$&</span>');
+        const html = createMd({ highlight }).render('```py\nf(5) # (1)!\n```\n\n1.  One');
+        expect(html).toMatch(/f\(<span class="hljs-number">5<\/span>\) <button[^>]*annotation-0-1/);
+    });
+
     it('leaves other lists and parentheses alone', () => {
         const code = render('```py\nf(1)\n```\n\n1.  Not an annotation');
         expect(code).toContain('f(1)');

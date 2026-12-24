@@ -4,6 +4,10 @@ import { createMd } from './helpers';
 const render = (input: string) => createMd().render(input);
 
 describe('PyMdown blocks plugin', () => {
+    it('ignores the case of the name', () => {
+        expect(createMd().render('/// Note\nText\n///')).toContain('<div class="admonition note">');
+    });
+
     it('renders admonitions', () => {
         expect(render('/// note | T\nbody\n///')).toContain('<div class="admonition note">\n<p class="admonition-title">T</p>');
         expect(render('/// admonition | T\n    type: warning\n\nx\n///')).toContain('class="admonition warning"');

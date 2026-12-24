@@ -19,6 +19,7 @@
 import { applyAttrs, ensureEnv, getLine, parseSelector, pushInline, tokenizeRange } from './block-utils';
 import { pushAdmonition } from './admonition';
 import { pushTabs, TabInfo } from './content-tabs';
+import { Project } from '../project';
 
 const HEADER_RE = /^(\/{3,})[ ]*([\w-]+)[ ]*(?:\|[ ]*(.*?)[ ]*)?$/;
 const OPTION_RE = /^([\w-]+):[ ]*(.*)$/;
@@ -55,7 +56,7 @@ export function parseBlock(state: any, startLine: number, endLine: number): Bloc
     let contentEnd = contentStart;
     while (contentEnd < endLine && getLine(state, contentEnd).trim() !== header[1]) contentEnd++;
     return {
-        name: header[2],
+        name: header[2].toLowerCase(),
         argument: header[3] ?? '',
         options,
         contentStart,
@@ -111,21 +112,22 @@ function pushDefinitions(state: any, block: Block): void {
     state.tokens.push(...content);
 }
 
-function blockRule(state: any, startLine: number, endLine: number, silent: boolean): boolean {
+function blockRule(project: Project, state: any, startLine: number, endLine: number, silent: boolean): boolean {
     const block = parseBlock(state, startLine, endLine);
     if (!block) return false;
 
     const { name, argument, options, contentStart, contentEnd } = block;
     const map: [number, number] = [startLine, block.nextLine];
     const pushContent = () => tokenizeRange(state, contentStart, contentEnd);
+    const isType = ADMONITIONS.has(name) || project.blockTypes.has(name);
 
-    if (name === 'admonition' || name === 'details' || ADMONITIONS.has(name)) {
+    if (name === 'admonition' || name === 'details' || isType) {
         if (silent) return true;
-        const type = options.get('type') || (ADMONITIONS.has(name) ? name : '');
+        const type = options.get('type') || (isType ? name : '');
         const defaultTitle = type || (name === 'details' ? 'Details' : '');
         const open = pushAdmonition(state, {
             classes: (type || 'note').split(/\s+/),
-            title: argument || defaultTitle.charAt(0).toUpperCase() + defaultTitle.slice(1),
+            title: argument || defaultTitle.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
             collapsible: name === 'details',
             expanded: isTrue(options.get('open')),
             map,
@@ -168,9 +170,9 @@ function blockRule(state: any, startLine: number, endLine: number, silent: boole
     return true;
 }
 
-export function blocksPlugin(md: any): void {
+export function blocksPlugin(md: any, project: Project): void {
     ensureEnv(md);
-    md.block.ruler.before('fence', 'mkdocs_block', blockRule, {
+    md.block.ruler.before('fence', 'mkdocs_block', blockRule.bind(null, project), {
         alt: ['paragraph', 'reference', 'blockquote', 'list']
     });
 }

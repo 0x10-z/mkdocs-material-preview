@@ -10,6 +10,10 @@ markdown_extensions:
   - pymdownx.smartsymbols
   - pymdownx.arithmatex:
       generic: true
+  - pymdownx.blocks.admonition:
+      types:
+        - note
+        - version-added
   - pymdownx.snippets:
       auto_append:
         - includes/abbreviations.md
