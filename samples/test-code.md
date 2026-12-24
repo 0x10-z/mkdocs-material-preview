@@ -49,6 +49,19 @@ class Calculator:
         return self
 ```
 
+## Code with an Attribute List Header
+
+``` { .py title="calculator.py" hl_lines="3-4" linenums="1" }
+class Calculator:
+    """Adds numbers."""
+    def __init__(self):
+        self.result = 0
+
+    def add(self, value: int) -> "Calculator":
+        self.result += value  # chainable
+        return self
+```
+
 ## Regular Code Block (no enhancements)
 
 ```python
