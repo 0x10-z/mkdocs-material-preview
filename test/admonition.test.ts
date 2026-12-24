@@ -45,9 +45,26 @@ describe('admonition plugin', () => {
         }
     });
 
-    it('renders empty title with explicit empty string', () => {
+    it('removes the title bar with an explicit empty title', () => {
         const html = render('!!! note ""\n    No title shown');
-        expect(html).toContain('<p class="admonition-title"></p>');
+        expect(html).toContain('<div class="admonition note">');
+        expect(html).not.toContain('admonition-title');
+        expect(html).toContain('No title shown');
+    });
+
+    it('keeps the summary of a collapsible with an empty title', () => {
+        expect(render('??? note ""\n    Body')).toContain('<summary class="admonition-title"></summary>');
+    });
+
+    it('supports the annotate modifier', () => {
+        const html = render('!!! note annotate "Title"\n    Body');
+        expect(html).toContain('<div class="admonition note annotate">');
+        expect(html).toContain('<p class="admonition-title">Title</p>');
+    });
+
+    it('combines modifiers and accepts custom ones with a quoted title', () => {
+        expect(render('!!! info annotate inline end\n    Body')).toContain('class="admonition info annotate inline end"');
+        expect(render('!!! info custom "T"\n    Body')).toContain('class="admonition info custom"');
     });
 
     it('does not match non-admonition lines', () => {

@@ -82,4 +82,39 @@ describe('code enhancements plugin', () => {
         const html = render(input);
         expect(html).toContain('&lt;script&gt;');
     });
+
+    it('reads single-quoted options', () => {
+        expect(render("```py title='a.py'\nx\n```")).toContain('<div class="code-block-title">a.py</div>');
+    });
+
+    it('supports attribute-list headers', () => {
+        const html = render('``` { .py .annotate title="a.py" hl_lines="1" }\nx\n```');
+        expect(html).toContain('<div class="code-block-title">a.py</div>');
+        expect(html).toContain('<code class="language-py">');
+        expect(html).toContain('<span class="hll">x');
+        expect(render('``` { .yaml .copy }\nx\n```')).toBe('<pre><code class="language-yaml">x\n</code></pre>\n');
+    });
+
+    it('keeps syntax highlighting, also in tokens that span several lines', () => {
+        const md = new MarkdownIt({ highlight: (code, lang) => `<span class="${lang}">${code}</span>` });
+        md.use(codeEnhancementsPlugin);
+        const html = md.render('```py hl_lines="2"\na\nb\n```');
+        expect(html).toContain('<span class="py">a</span>\n<span class="hll"><span class="py">b</span>\n</span>');
+    });
+
+    it('keeps blocks that the highlighter replaces entirely', () => {
+        const md = new MarkdownIt({ highlight: code => `<pre class="mermaid">${code}</pre>` });
+        md.use(codeEnhancementsPlugin);
+        expect(md.render('```mermaid title="Flow"\ngraph LR\n```')).toContain('<pre class="mermaid">graph LR');
+    });
+
+    it('keeps attributes set on the token', () => {
+        const md = new MarkdownIt();
+        md.use(codeEnhancementsPlugin);
+        const tokens = md.parse('```py title="a"\nx\n```', {});
+        tokens[0].attrs = [['class', 'hljs'], ['data-line', '0']];
+        const html = md.renderer.render(tokens, md.options, {});
+        expect(html).toContain('<code class="hljs language-py" data-line="0">');
+        expect(tokens[0].attrs[0][1]).toBe('hljs');
+    });
 });

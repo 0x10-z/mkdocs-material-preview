@@ -5,8 +5,10 @@
  *   ```py title="example.py"
  *   ```py hl_lines="2 4-6"
  *   ```py linenums="1"
+ *   ``` { .py title="example.py" }
  *
  * Wraps the default fence renderer to add title bars and line highlighting.
+ * Syntax highlighting comes from the `highlight` option of markdown-it, which VS Code sets.
  */
 
 function parseHighlightLines(spec: string): Set<number> {
@@ -37,6 +39,41 @@ function escapeHtml(str: string): string {
         .replace(/"/g, '&quot;');
 }
 
+interface FenceInfo {
+    lang: string;
+    options: Map<string, string>;
+}
+
+/** Parses `py title="a.py"` and `{ .py title="a.py" }`. */
+function parseInfo(info: string): FenceInfo {
+    const options = new Map<string, string>();
+    const braces = info.match(/^\{(.*)\}$/);
+    const rest = (braces ? braces[1] : info).replace(
+        /(^|\s)([\w-]+)=(?:"([^"]*)"|'([^']*)')/g,
+        (_match, space, key, doubleQuoted, singleQuoted) => {
+            options.set(key, doubleQuoted ?? singleQuoted);
+            return space;
+        }
+    ).trim();
+
+    if (!braces) return { lang: rest, options };
+    const lang = rest.split(/\s+/).find(word => word.startsWith('.'));
+    return { lang: lang ? lang.slice(1) : '', options };
+}
+
+/** Splits highlighted HTML into lines, closing and reopening the tags that span several lines. */
+function splitHtmlLines(html: string): string[] {
+    const open: string[] = [];
+    return html.replace(/\n$/, '').split('\n').map(line => {
+        const prefix = open.join('');
+        for (const [tag] of line.matchAll(/<\/?[a-z][^>]*>/gi)) {
+            if (tag.startsWith('</')) open.pop();
+            else open.push(tag);
+        }
+        return prefix + line + '</span>'.repeat(open.length);
+    });
+}
+
 export function codeEnhancementsPlugin(md: any): void {
     const defaultFence = md.renderer.rules.fence ||
         function (tokens: any[], idx: number, options: any, _env: any, self: any) {
@@ -45,69 +82,50 @@ export function codeEnhancementsPlugin(md: any): void {
 
     md.renderer.rules.fence = function (tokens: any[], idx: number, options: any, env: any, self: any) {
         const token = tokens[idx];
-        const info = token.info ? token.info.trim() : '';
+        const info = token.info ? md.utils.unescapeAll(token.info).trim() : '';
+        const fence = parseInfo(info);
 
-        // Extract attributes from info string
-        const titleMatch = info.match(/title="([^"]+)"/);
-        const hlMatch = info.match(/hl_lines="([^"]+)"/);
-        const linenumMatch = info.match(/linenums="(\d+)"/);
+        const title = fence.options.get('title');
+        const hlLines = parseHighlightLines(fence.options.get('hl_lines') ?? '');
+        const linenums = parseInt(fence.options.get('linenums') ?? '', 10);
+        const lineNumStart = isNaN(linenums) ? null : linenums;
 
-        const hasEnhancements = titleMatch || hlMatch || linenumMatch;
-        if (!hasEnhancements) {
+        const renderDefault = () => {
+            if (info.startsWith('{') && info.endsWith('}')) token.info = fence.lang;
             return defaultFence(tokens, idx, options, env, self);
+        };
+        if (!title && hlLines.size === 0 && lineNumStart === null) {
+            return renderDefault();
         }
 
-        const title = titleMatch ? titleMatch[1] : null;
-        const hlLines = hlMatch ? parseHighlightLines(hlMatch[1]) : new Set<number>();
-        const lineNumStart = linenumMatch ? parseInt(linenumMatch[1], 10) : null;
-
-        // Clean info string: remove our custom attributes, keep only the language
-        const lang = info.replace(/\s+title="[^"]*"/, '')
-            .replace(/\s+hl_lines="[^"]*"/, '')
-            .replace(/\s+linenums="\d+"/, '')
-            .trim();
-
-        const content = token.content;
-        const lines = content.split('\n');
-        // Remove trailing empty line (markdown-it adds one)
-        if (lines.length > 0 && lines[lines.length - 1] === '') {
-            lines.pop();
-        }
+        const langName = fence.lang.split(/\s+/)[0];
+        const highlighted = options.highlight?.(token.content, langName, '') || escapeHtml(token.content);
+        // Some highlighters replace the whole block, for example to draw a diagram
+        if (highlighted.startsWith('<pre')) return renderDefault();
 
         // Build code lines with optional highlighting and line numbers
         let codeContent = '';
-        for (let i = 0; i < lines.length; i++) {
-            const lineNum = i + 1;
-            const highlighted = hlLines.has(lineNum);
-            const escapedLine = escapeHtml(lines[i]);
+        splitHtmlLines(highlighted).forEach((line, i) => {
+            const lineNumber = lineNumStart !== null
+                ? `<span class="line-number">${lineNumStart + i}</span>`
+                : '';
+            const lineHtml = `${lineNumber}${line}\n`;
+            codeContent += hlLines.has(i + 1) ? `<span class="hll">${lineHtml}</span>` : lineHtml;
+        });
 
-            let lineHtml = '';
-            if (lineNumStart !== null) {
-                lineHtml += `<span class="line-number">${lineNumStart + i}</span>`;
-            }
-            lineHtml += escapedLine;
-
-            if (highlighted) {
-                codeContent += `<span class="hll">${lineHtml}\n</span>`;
-            } else {
-                codeContent += lineHtml + '\n';
-            }
+        // VS Code sets attributes on the token for its theme colors and scroll sync
+        const attrs = (token.attrs || []).map(([name, value]: [string, string]) => [name, value]);
+        if (langName) {
+            const classAttr = attrs.find(([name]: string[]) => name === 'class');
+            if (classAttr) classAttr[1] += ` language-${langName}`;
+            else attrs.push(['class', `language-${langName}`]);
         }
 
-        const langClass = lang ? ` class="language-${lang}"` : '';
+        const pre = `<pre><code${self.renderAttrs({ attrs })}>${codeContent}</code></pre>\n`;
+        if (!title) return pre;
 
-        let html = '';
-        if (title) {
-            html += `<div class="code-block-wrapper">\n`;
-            html += `<div class="code-block-title">${escapeHtml(title)}</div>\n`;
-        }
-
-        html += `<pre><code${langClass}>${codeContent}</code></pre>\n`;
-
-        if (title) {
-            html += `</div>\n`;
-        }
-
-        return html;
+        return '<div class="code-block-wrapper">\n' +
+            `<div class="code-block-title">${escapeHtml(title)}</div>\n` +
+            `${pre}</div>\n`;
     };
 }

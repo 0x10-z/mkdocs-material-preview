@@ -20,6 +20,11 @@
     background-color: rgba(68, 138, 255, 0.1);
 }
 
+/* Admonitions without a title bar */
+div.admonition > :first-child:not(.admonition-title) {
+    margin-top: 0.8em;
+}
+
 details.admonition > summary {
     cursor: pointer;
 }
@@ -256,6 +261,11 @@ details.admonition[open] > summary::before {
     border: none;
 }
 
+/* Highlighted lines span the whole block */
+pre > code:has(> .hll) {
+    display: block;
+}
+
 .hll {
     display: block;
     background-color: rgba(255, 235, 59, 0.15);
@@ -288,4 +298,150 @@ figcaption {
     color: var(--vscode-descriptionForeground, #666);
     margin-top: 0.4em;
     text-align: center;
+}
+
+/* ---------- Buttons ---------- */
+
+.md-button {
+    display: inline-block;
+    padding: 0.5em 1.6em;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--vscode-textLink-foreground, #4051b5);
+}
+
+.md-button:hover {
+    text-decoration: none;
+    opacity: 0.85;
+}
+
+.md-button--primary {
+    color: var(--vscode-button-foreground, #fff);
+    background-color: var(--vscode-button-background, #4051b5);
+    border-color: var(--vscode-button-background, #4051b5);
+}
+
+/* ---------- Image alignment ---------- */
+
+img[align="left"] {
+    float: left;
+    margin: 0 1em 1em 0;
+}
+
+img[align="right"] {
+    float: right;
+    margin: 0 0 1em 1em;
+}
+
+/* ---------- Grids ---------- */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.6em;
+    margin: 1em 0;
+}
+
+.grid > *,
+.grid > .card > pre {
+    min-width: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.grid.cards > ul,
+.grid.cards > ol {
+    display: contents;
+}
+
+.grid.cards > ul > li,
+.grid.cards > ol > li,
+.grid > .card {
+    display: block;
+    margin: 0;
+    padding: 0.8em;
+    border: 1px solid var(--vscode-panel-border, #e0e0e0);
+    border-radius: 4px;
+}
+
+.grid.cards > ul > li:hover,
+.grid.cards > ol > li:hover,
+.grid > .card:hover {
+    border-color: var(--vscode-focusBorder, #448aff);
+}
+
+.grid.cards > ul > li > :first-child,
+.grid.cards > ol > li > :first-child {
+    margin-top: 0;
+}
+
+.grid.cards > ul > li > :last-child,
+.grid.cards > ol > li > :last-child {
+    margin-bottom: 0;
+}
+
+.grid.cards hr {
+    margin: 0.8em 0;
+}
+
+/* ---------- Formatting ---------- */
+
+mark {
+    padding: 0 0.2em;
+    border-radius: 2px;
+    color: inherit;
+    background-color: rgba(255, 213, 0, 0.4);
+}
+
+ins {
+    text-decoration: underline;
+}
+
+.keys > span {
+    padding: 0 0.2em;
+    opacity: 0.7;
+}
+
+.keys > kbd {
+    display: inline-block;
+    padding: 0 0.6em;
+    border: 1px solid var(--vscode-keybindingLabel-border, #ccc);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    font-family: var(--vscode-editor-font-family, monospace);
+    font-size: 0.85em;
+    line-height: 1.6;
+    color: var(--vscode-keybindingLabel-foreground, inherit);
+    background-color: var(--vscode-keybindingLabel-background, rgba(128, 128, 128, 0.17));
+    box-shadow: none;
+}
+
+/* Key symbols, as in Material for MkDocs */
+.key-alt::before, .key-left-alt::before, .key-right-alt::before { content: "⎇ "; }
+.key-arrow-down::before { content: "↓ "; }
+.key-arrow-left::before { content: "← "; }
+.key-arrow-right::before { content: "→ "; }
+.key-arrow-up::before { content: "↑ "; }
+.key-backspace::before { content: "⌫ "; }
+.key-command::before, .key-left-command::before, .key-right-command::before { content: "⌘ "; }
+.key-control::before, .key-left-control::before, .key-right-control::before { content: "⌃ "; }
+.key-delete::before { content: "⌦ "; }
+.key-enter::after { content: " ↵"; }
+.key-escape::before { content: "⎋ "; }
+.key-option::before, .key-left-option::before, .key-right-option::before { content: "⌥ "; }
+.key-shift::before, .key-left-shift::before, .key-right-shift::before { content: "⇧ "; }
+.key-tab::after { content: " ⇥"; }
+
+/* ---------- Task lists ---------- */
+
+.task-list-item {
+    list-style-type: none;
+}
+
+.task-list-item > input[type="checkbox"]:first-child,
+.task-list-item > p:first-child > input[type="checkbox"]:first-child {
+    margin: 0 0.4em 0 -1.4em;
+    vertical-align: middle;
 }

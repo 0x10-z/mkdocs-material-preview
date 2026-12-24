@@ -16,7 +16,14 @@ Unlike other solutions, this extension **does not require MkDocs, Python, or any
 
 - **Admonitions** — `!!! type "title"` (standard), `??? type` (collapsible), `???+ type` (collapsible, open)
 - **Content Tabs** — `=== "Tab Title"` with CSS-only tab switching
-- **Code Enhancements** — `title="file.py"`, `hl_lines="2 4-6"`, `linenums="1"` on fenced code blocks
+- **Code Enhancements** — `title="file.py"`, `hl_lines="2 4-6"`, `linenums="1"` on fenced code blocks, also as `{ .py title="file.py" }`
+- **Grids** — `<div class="grid cards" markdown>`, and Markdown inside other HTML blocks
+- **Buttons and attribute lists** — `[Text](link){ .md-button }`, `![](image.png){ align=left width="300" }`
+- **Formatting** — `==highlight==`, `^^underline^^`, `H~2~O`, `A^T^A`, `++ctrl+alt+del++`
+- **Task lists** — `- [x] Done`
+- **Captions** — `/// caption`
+
+See the [roadmap](ROADMAP.md) for what is still missing.
 
 ## Installation
 
