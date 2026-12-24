@@ -8,21 +8,19 @@
  *   === "Tab 2"
  *       Content for tab 2
  *
- * Uses CSS-only radio-input approach for tab switching in the preview.
+ *   ===! "Tab"  starts a new set, ===+ "Tab" is selected by default
+ *
+ * Titles can contain inline Markdown. Uses CSS-only radio-input approach for tab switching in the preview.
  */
 
-const TAB_RE = /^===\s+"(.+)"\s*$/;
+import { ensureEnv, getLine, pushInline, tokenizeRange } from './block-utils';
+import { Project } from '../project';
 
-let tabSetCounter = 0;
+const TAB_RE = /^===(!?\+?|\+!)\s+"(.+)"\s*$/;
 
-function getLine(state: any, line: number): string {
-    const start = state.bMarks[line] + state.tShift[line];
-    const end = state.eMarks[line];
-    return state.src.slice(start, end);
-}
-
-interface TabInfo {
+export interface TabInfo {
     title: string;
+    selected: boolean;
     contentStart: number;
     contentEnd: number;
 }
@@ -45,8 +43,10 @@ function contentTabsRule(state: any, startLine: number, endLine: number, silent:
         const lt = getLine(state, currentLine);
         const tabMatch = lt.match(TAB_RE);
         if (!tabMatch) break;
+        if (tabs.length > 0 && tabMatch[1].includes('!')) break;
 
-        const title = tabMatch[1];
+        const selected = tabMatch[1].includes('+');
+        const title = tabMatch[2];
         const contentStart = currentLine + 1;
 
         // Find end of this tab's content
@@ -64,64 +64,56 @@ function contentTabsRule(state: any, startLine: number, endLine: number, silent:
             contentEnd++;
         }
 
-        tabs.push({ title, contentStart, contentEnd });
+        tabs.push({ title, selected, contentStart, contentEnd });
         currentLine = contentEnd;
     }
 
     if (tabs.length === 0) return false;
 
-    const setId = tabSetCounter++;
-
-    // Emit tokens
-    const tokenSetOpen = state.push('tabbed_set_open', 'div', 1);
-    tokenSetOpen.block = true;
-    tokenSetOpen.meta = { setId, tabCount: tabs.length };
-    tokenSetOpen.map = [startLine, currentLine];
-
-    // Emit all inputs first, then all labels (CSS nth-child selectors depend on this order)
-    for (let i = 0; i < tabs.length; i++) {
-        const tokenInput = state.push('tabbed_input', 'input', 0);
-        tokenInput.meta = { setId, tabIndex: i, checked: i === 0 };
-    }
-    for (let i = 0; i < tabs.length; i++) {
-        const tokenLabel = state.push('tabbed_label', 'label', 0);
-        tokenLabel.meta = { setId, tabIndex: i, title: tabs[i].title };
-    }
-
-    // Emit content blocks
-    const tokenContentOpen = state.push('tabbed_content_open', 'div', 1);
-    tokenContentOpen.block = true;
-
-    for (let i = 0; i < tabs.length; i++) {
-        const tab = tabs[i];
-        const tokenBlockOpen = state.push('tabbed_block_open', 'div', 1);
-        tokenBlockOpen.block = true;
-        tokenBlockOpen.meta = { tabIndex: i };
-
-        // Parse nested content
-        const oldIndent = state.blkIndent;
-        state.blkIndent = contentIndent;
-        state.md.block.tokenize(state, tab.contentStart, tab.contentEnd);
-        state.blkIndent = oldIndent;
-
-        const tokenBlockClose = state.push('tabbed_block_close', 'div', -1);
-        tokenBlockClose.block = true;
-    }
-
-    state.push('tabbed_content_close', 'div', -1);
-    state.push('tabbed_set_close', 'div', -1);
+    pushTabs(state, tabs, contentIndent, [startLine, currentLine]);
 
     state.line = currentLine;
     return true;
 }
 
-export function contentTabsPlugin(md: any): void {
+/** Emits the tokens of a tab set. Also used by the PyMdown blocks plugin. */
+export function pushTabs(state: any, tabs: TabInfo[], indent: number, map: [number, number]): void {
+    // Numbered per document, so that ids don't change every time the preview updates
+    const setId = state.env.mkdocsTabSets = (state.env.mkdocsTabSets ?? -1) + 1;
+    const selected = Math.max(0, tabs.findIndex(tab => tab.selected));
+
+    const open = state.push('tabbed_set_open', 'div', 1);
+    open.block = true;
+    open.map = map;
+
+    // Emit all inputs first, then all labels (CSS nth-child selectors depend on this order)
+    tabs.forEach((_tab, tabIndex) => {
+        state.push('tabbed_input', 'input', 0).meta = { setId, tabIndex, checked: tabIndex === selected };
+    });
+    tabs.forEach((tab, tabIndex) => {
+        state.push('tabbed_label_open', 'label', 1).meta = { setId, tabIndex };
+        pushInline(state, tab.title);
+        state.push('tabbed_label_close', 'label', -1);
+    });
+
+    state.push('tabbed_content_open', 'div', 1).block = true;
+    for (const tab of tabs) {
+        state.push('tabbed_block_open', 'div', 1).block = true;
+        tokenizeRange(state, tab.contentStart, tab.contentEnd, indent);
+        state.push('tabbed_block_close', 'div', -1).block = true;
+    }
+    state.push('tabbed_content_close', 'div', -1);
+    state.push('tabbed_set_close', 'div', -1);
+}
+
+export function contentTabsPlugin(md: any, project?: Project): void {
+    ensureEnv(md);
     md.block.ruler.before('fence', 'mkdocs_content_tabs', contentTabsRule, {
         alt: ['paragraph', 'reference', 'blockquote', 'list']
     });
 
     md.renderer.rules['tabbed_set_open'] = () => {
-        return '<div class="tabbed-set">\n';
+        return `<div class="tabbed-set"${project?.linkedTabs ? ' data-linked' : ''}>\n`;
     };
 
     md.renderer.rules['tabbed_set_close'] = () => {
@@ -134,10 +126,12 @@ export function contentTabsPlugin(md: any): void {
         return `<input type="radio" name="tabset-${setId}" id="tab-${setId}-${tabIndex}"${checkedAttr}>\n`;
     };
 
-    md.renderer.rules['tabbed_label'] = (tokens: any[], idx: number) => {
-        const { setId, tabIndex, title } = tokens[idx].meta;
-        return `<label for="tab-${setId}-${tabIndex}">${md.utils.escapeHtml(title)}</label>\n`;
+    md.renderer.rules['tabbed_label_open'] = (tokens: any[], idx: number) => {
+        const { setId, tabIndex } = tokens[idx].meta;
+        return `<label for="tab-${setId}-${tabIndex}">`;
     };
+
+    md.renderer.rules['tabbed_label_close'] = () => '</label>\n';
 
     md.renderer.rules['tabbed_content_open'] = () => {
         return '<div class="tabbed-content">\n';

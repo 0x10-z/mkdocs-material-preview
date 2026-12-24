@@ -21,9 +21,31 @@ Unlike other solutions, this extension **does not require MkDocs, Python, or any
 - **Buttons and attribute lists** — `{ .md-button }` after a link, `{ align=left width="300" }` after an image
 - **Formatting** — `==highlight==`, `^^underline^^`, `H~2~O`, `A^T^A`, `++ctrl+alt+del++`
 - **Task lists** — `- [x] Done`
-- **Captions** — `/// caption`
+- **Icons and emojis** — `:material-check:`, `:fontawesome-brands-github:`, `:octicons-tag-16:`, `:simple-python:`, `:lucide-rocket:`, `:smile:`
+- **Annotations** — `(1)` in text with `{ .annotate }`, and `# (1)!` in code
+- **Footnotes, definition lists and abbreviations** — `[^1]`, `:   Definition`, `*[HTML]: ...`
+- **PyMdown blocks** — `/// note | Title`, `/// details`, `/// tab`, `/// html`, `/// define`
+- **Captions** — `/// caption`, `/// figure-caption`, `/// table-caption`
+- **Callouts** — `> [!NOTE]`
+- **Critic markup** — `{++added++}`, `{--deleted--}`
+- **Highlighted inline code** — `` `#!python range()` ``
+- **Snippets** — `--8<-- "file.md"`, read only from inside the project
+- **Light and dark images** — `image.png#only-dark`
 
-See the [roadmap](ROADMAP.md) for what is still missing.
+Mermaid diagrams and `$math$` are already part of VS Code.
+
+### Options read from your project
+
+Some syntax would change plain text, so it is only on if `mkdocs.yml` or `zensical.toml` enables it:
+
+| Syntax | Enabled by |
+|---|---|
+| Smart symbols: `(c)`, `-->`, `1/2` | `pymdownx.smartsymbols` |
+| Math with `\(...\)` and `\[...\]` | `pymdownx.arithmatex` |
+| Linked content tabs | `content.tabs.link` |
+| Snippet folders and glossary | `base_path` and `auto_append` of `pymdownx.snippets` |
+
+See the [roadmap](ROADMAP.md) for the state of each feature.
 
 ## Examples
 
@@ -41,6 +63,24 @@ Source: [`test-attributes.md`](samples/test-attributes.md)
 
 ![Buttons and aligned images in the preview](media/screenshots/buttons-images.png)
 
+### Icons and emojis
+
+Source: [`test-icons.md`](samples/test-icons.md)
+
+![Icons and emojis in the preview](media/screenshots/icons.png)
+
+### Annotations
+
+Source: [`test-annotations.md`](samples/test-annotations.md)
+
+![An open annotation in the preview](media/screenshots/annotations.png)
+
+### PyMdown blocks
+
+Source: [`test-blocks.md`](samples/test-blocks.md)
+
+![Admonitions, tabs and captions written as PyMdown blocks](media/screenshots/blocks.png)
+
 ### Formatting, keys and task lists
 
 Source: [`test-formatting.md`](samples/test-formatting.md)
@@ -53,7 +93,7 @@ Source: [`test-code.md`](samples/test-code.md)
 
 ![Code block with a title, line numbers and highlighted lines](media/screenshots/code.png)
 
-More: [admonitions](samples/test-admonitions.md), [inline admonitions](samples/test-inline.md), [content tabs](samples/test-tabs.md) and [captions](samples/test-captions.md).
+More: [admonitions](samples/test-admonitions.md), [inline admonitions](samples/test-inline.md), [content tabs](samples/test-tabs.md), [captions](samples/test-captions.md), [footnotes, definitions and critic markup](samples/test-references.md), and [project options](samples/test-project-options.md).
 
 ## Installation
 
@@ -97,6 +137,7 @@ No extra commands or panels — just use VS Code's built-in Markdown preview:
 
 ```bash
 npm install
+npm run compile
 npm run watch
 ```
 
@@ -115,3 +156,5 @@ The Marketplace requires a PNG of at least 128x128 pixels.
 ## License
 
 [MIT](LICENSE)
+
+The package includes icons from [Material Design Icons](https://github.com/Templarian/MaterialDesign) (Apache 2.0), [Octicons](https://github.com/primer/octicons) (MIT), [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0), [Font Awesome Free](https://fontawesome.com/license/free) (CC BY 4.0) and [Lucide](https://github.com/lucide-icons/lucide) (ISC), and emoji and key names from [PyMdown Extensions](https://github.com/facelessuser/pymdown-extensions) (MIT). Their licenses are in `dist/data/licenses`. Brand icons are trademarks of their owners.

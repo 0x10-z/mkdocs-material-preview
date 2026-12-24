@@ -6,3 +6,11 @@ tsconfig.json
 .gitignore
 ROADMAP.md
 media/screenshots/**
+media/demo.gif
+data/**
+scripts/**
+generate-icon.js
+samples/**
+test/**
+.github/**
+CLAUDE.md
