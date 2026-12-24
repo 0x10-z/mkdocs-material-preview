@@ -16,7 +16,44 @@ Unlike other solutions, this extension **does not require MkDocs, Python, or any
 
 - **Admonitions** — `!!! type "title"` (standard), `??? type` (collapsible), `???+ type` (collapsible, open)
 - **Content Tabs** — `=== "Tab Title"` with CSS-only tab switching
-- **Code Enhancements** — `title="file.py"`, `hl_lines="2 4-6"`, `linenums="1"` on fenced code blocks
+- **Code Enhancements** — `title="file.py"`, `hl_lines="2 4-6"`, `linenums="1"` on fenced code blocks, also as `{ .py title="file.py" }`
+- **Grids** — `<div class="grid cards" markdown>`, and Markdown inside other HTML blocks
+- **Buttons and attribute lists** — `{ .md-button }` after a link, `{ align=left width="300" }` after an image
+- **Formatting** — `==highlight==`, `^^underline^^`, `H~2~O`, `A^T^A`, `++ctrl+alt+del++`
+- **Task lists** — `- [x] Done`
+- **Captions** — `/// caption`
+
+See the [roadmap](ROADMAP.md) for what is still missing.
+
+## Examples
+
+Each file in [`samples/`](samples/) shows one feature. Open it and start the preview to try it.
+
+### Grids
+
+Source: [`test-grids.md`](samples/test-grids.md)
+
+![Card grid and generic grid in the preview](media/screenshots/grids.png)
+
+### Buttons and aligned images
+
+Source: [`test-attributes.md`](samples/test-attributes.md)
+
+![Buttons and aligned images in the preview](media/screenshots/buttons-images.png)
+
+### Formatting, keys and task lists
+
+Source: [`test-formatting.md`](samples/test-formatting.md)
+
+![Formatting, keys and task lists in the preview](media/screenshots/formatting.png)
+
+### Code blocks
+
+Source: [`test-code.md`](samples/test-code.md)
+
+![Code block with a title, line numbers and highlighted lines](media/screenshots/code.png)
+
+More: [admonitions](samples/test-admonitions.md), [inline admonitions](samples/test-inline.md), [content tabs](samples/test-tabs.md) and [captions](samples/test-captions.md).
 
 ## Installation
 

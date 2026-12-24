@@ -7,12 +7,19 @@
  *   ???+ type "Optional title"     — collapsible (open)
  *   ??? "Title only"               — type-less (defaults to "note")
  *
+ *   !!! type modifier "Title"      — extra classes: "inline", "inline end", "annotate"...
+ *   !!! type ""                    — no title bar
+ *
  * Type or title (or both) must be present.
  * Content must be indented by 4 spaces.
  * Nesting is supported via recursive tokenization.
  */
 
-const MARKER_RE = /^(!{3}|\?{3}\+?)\s+(?:(\w[\w-]*)(?:\s+(inline(?:\s+end)?))?\s*)?(?:"(.*)")?\s*$/;
+// Without a quoted title, only these words may follow the type. Python-Markdown accepts any,
+// but that would turn sentences starting with "!!!" into admonitions.
+const MODIFIERS = new Set(['inline', 'end', 'annotate']);
+
+const MARKER_RE = /^(!{3}|\?{3}\+?)\s*(\w[\w-]*(?:\s+[\w-]+)*)?\s*(?:"(.*)")?\s*$/;
 
 function getLine(state: any, line: number): string {
     const start = state.bMarks[line] + state.tShift[line];
@@ -25,16 +32,19 @@ function admonitionRule(state: any, startLine: number, endLine: number, silent: 
     const match = lineText.match(MARKER_RE);
     if (!match) return false;
 
-    if (silent) return true;
-
     const marker = match[1];          // "!!!", "???", or "???+"
-    const adType = match[2] || 'note'; // "note", "warning", etc. (defaults to "note")
-    const inlineModifier = match[3];  // "inline", "inline end", or undefined
-    const rawTitle = match[4];        // explicit title or undefined
+    const rawTitle = match[3];        // explicit title or undefined
 
     // Must have at least a type or a title
     if (!match[2] && rawTitle === undefined) return false;
 
+    // The first word is the type (defaults to "note"), the rest are modifiers
+    const classes = (match[2] || 'note').toLowerCase().split(/\s+/);
+    if (rawTitle === undefined && !classes.slice(1).every(name => MODIFIERS.has(name))) return false;
+
+    if (silent) return true;
+
+    const adType = classes[0];
     const title = rawTitle !== undefined ? rawTitle : adType.charAt(0).toUpperCase() + adType.slice(1);
 
     const collapsible = marker.startsWith('???');
@@ -57,22 +67,23 @@ function admonitionRule(state: any, startLine: number, endLine: number, silent: 
     // Open
     let tokenOpen = state.push('admonition_open', collapsible ? 'details' : 'div', 1);
     tokenOpen.block = true;
-    const inline = inlineModifier === 'inline';
-    const inlineEnd = inlineModifier === 'inline end';
-    tokenOpen.meta = { type: adType, collapsible, expanded, inline, inlineEnd };
+    tokenOpen.meta = { classes, collapsible, expanded };
     tokenOpen.map = [startLine, nextLine];
 
-    // Title open
-    let tokenTitleOpen = state.push('admonition_title_open', collapsible ? 'summary' : 'p', 1);
-    tokenTitleOpen.meta = { collapsible };
+    // An empty title removes the title bar, except in collapsibles, which need it to toggle
+    if (title || collapsible) {
+        // Title open
+        let tokenTitleOpen = state.push('admonition_title_open', collapsible ? 'summary' : 'p', 1);
+        tokenTitleOpen.meta = { collapsible };
 
-    // Title inline content
-    let tokenInline = state.push('inline', '', 0);
-    tokenInline.content = title;
-    tokenInline.children = [];
+        // Title inline content
+        let tokenInline = state.push('inline', '', 0);
+        tokenInline.content = title;
+        tokenInline.children = [];
 
-    // Title close
-    state.push('admonition_title_close', collapsible ? 'summary' : 'p', -1);
+        // Title close
+        state.push('admonition_title_close', collapsible ? 'summary' : 'p', -1);
+    }
 
     // Parse nested content with increased indentation
     const oldIndent = state.blkIndent;
@@ -101,11 +112,8 @@ export function admonitionPlugin(md: any): void {
 
     md.renderer.rules['admonition_open'] = (tokens: any[], idx: number) => {
         const token = tokens[idx];
-        const { type, collapsible, expanded, inline, inlineEnd } = token.meta;
-        const classes = ['admonition', type];
-        if (inline) classes.push('inline');
-        if (inlineEnd) classes.push('inline', 'end');
-        const classAttr = classes.join(' ');
+        const { classes, collapsible, expanded } = token.meta;
+        const classAttr = ['admonition', ...classes].join(' ');
         if (collapsible) {
             return `<details class="${classAttr}"${expanded ? ' open' : ''}>\n`;
         }

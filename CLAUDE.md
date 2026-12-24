@@ -9,6 +9,12 @@ A VS Code extension that enhances the built-in Markdown preview to render **Mate
 - **Admonitions** — `!!! type "title"` (standard), `??? type` (collapsible), `???+ type` (collapsible, open)
 - **Content Tabs** — `=== "Tab Title"` with CSS-only tab switching
 - **Code Enhancements** — `title="file.py"`, `hl_lines="2 4-6"`, `linenums="1"` on fenced code blocks
+- **Attribute lists** — `{ .class #id key="value" }`, used by buttons, aligned images and cards
+- **Markdown in HTML** — `<div markdown>`, used by grids
+- **Formatting** — `==mark==`, `^^ins^^`, `^sup^`, `~sub~`, `++keys++`
+- **Task lists** — `- [x]`
+
+Missing features are listed by priority in `ROADMAP.md`.
 
 ## Architecture
 
@@ -26,6 +32,11 @@ No external runtime dependencies. All parsing is done via custom `markdown-it` p
 | `src/plugins/admonition.ts` | Block rule for `!!!`/`???` admonition syntax |
 | `src/plugins/content-tabs.ts` | Block rule for `===` tab syntax |
 | `src/plugins/code-enhancements.ts` | Fence renderer wrapper for title/highlight/linenums |
+| `src/plugins/attr-list.ts` | Attribute lists on inline elements, headings, paragraphs, list items and fences |
+| `src/plugins/md-in-html.ts` | Block rule for HTML elements with the `markdown` attribute |
+| `src/plugins/formatting.ts` | Inline rules for mark, ins, sup, sub and keys |
+| `src/plugins/keys.ts` | Key names and aliases for `++ctrl++` |
+| `src/plugins/task-lists.ts` | Checkboxes in list items |
 | `media/mkdocs-material.css` | All visual styling (admonition colors, tab layout, code enhancements) |
 | `samples/` | Test markdown files for each component |
 
@@ -78,6 +89,7 @@ No external runtime dependencies. All parsing is done via custom `markdown-it` p
 - Code blocks with `title=` show a filename header
 - Code blocks with `hl_lines=` highlight specified lines
 - Code blocks with `linenums=` show line numbers
+- Grids, buttons, aligned images, formatting and task lists render as in `samples/`
 - Regular Markdown (bold, lists, blockquotes, tables) still renders normally
 
 ## Building for Distribution

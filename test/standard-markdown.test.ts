@@ -3,10 +3,15 @@ import MarkdownIt from 'markdown-it';
 import { admonitionPlugin } from '../src/plugins/admonition';
 import { contentTabsPlugin } from '../src/plugins/content-tabs';
 import { codeEnhancementsPlugin } from '../src/plugins/code-enhancements';
+import { captionPlugin } from '../src/plugins/caption';
+import { attrListPlugin } from '../src/plugins/attr-list';
+import { mdInHtmlPlugin } from '../src/plugins/md-in-html';
+import { formattingPlugin } from '../src/plugins/formatting';
+import { taskListsPlugin } from '../src/plugins/task-lists';
 
 /**
  * Verifies that standard Markdown rendering is not broken
- * when all three plugins are active.
+ * when all plugins are active.
  */
 
 function createMd(): MarkdownIt {
@@ -14,6 +19,11 @@ function createMd(): MarkdownIt {
     md.use(admonitionPlugin);
     md.use(contentTabsPlugin);
     md.use(codeEnhancementsPlugin);
+    md.use(captionPlugin);
+    md.use(attrListPlugin);
+    md.use(mdInHtmlPlugin);
+    md.use(formattingPlugin);
+    md.use(taskListsPlugin);
     return md;
 }
 
@@ -91,6 +101,13 @@ describe('standard markdown is not broken by plugins', () => {
 
     it('line with equals signs (not tabs)', () => {
         expectSameAsBaseline('== not a tab ==');
+    });
+
+    it('text with braces, operators and markers', () => {
+        expectSameAsBaseline('## GET {id}\n\n`code`{name} and {{ var }}\n\n{ .alone }');
+        expectSameAsBaseline('a == b, i++ and ++j, C++ and D++, 2^10 and 2^5, ~/a and ~/b');
+        expectSameAsBaseline('Note[^1][^2] and `==code==`');
+        expectSameAsBaseline('- [link](x.md)\n- [x]no space');
     });
 
     it('complex document', () => {

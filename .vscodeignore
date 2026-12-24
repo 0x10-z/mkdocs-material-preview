@@ -4,3 +4,5 @@ src/**
 tsconfig.json
 **/*.map
 .gitignore
+ROADMAP.md
+media/screenshots/**
